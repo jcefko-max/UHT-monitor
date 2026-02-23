@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UHT Sterilizacija — Praćenje Procesa</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c10;
+  --bg2: #0f1218;
+  --surface: #141820;
+  --surface2: #1a2030;
+  --border: #252d3d;
+  --border2: #1e2535;
+  --accent: #e8a020;
+  --accent2: #00d4a0;
+  --accent3: #4a8fff;
+  --danger: #f04040;
+  --warn: #f0a020;
+  --text: #dde4f0;
+  --text2: #7a8aaa;
+  --text3: #4a5568;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --green: #00d4a0;
+  --blue: #4a8fff;
+  --yellow: #f0c020;
+  --gray: #505870;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+  font-size:14px;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(232,160,32,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(232,160,32,0.025) 1px,transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;z-index:0;
+}
+
+/* ─── SCREEN SYSTEM ─── */
+.screen{display:none;position:relative;z-index:1;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* ─── LOGIN ─── */
+#screen-login{
+  justify-content:center;align-items:center;
+  background:radial-gradient(ellipse 80% 80% at 50% -20%,rgba(232,160,32,0.12),transparent);
+}
+.login-box{
+  width:420px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:48px 40px;
+  position:relative;
+}
+.login-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+.login-logo{text-align:center;margin-bottom:40px}
+.login-logo .hex{
+  display:inline-block;width:56px;height:56px;
+  background:var(--accent);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  line-height:56px;text-align:center;font-size:22px;margin-bottom:16px;
+}
+.login-logo h1{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--text)}
+.login-logo p{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--text2);margin-top:4px}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:8px}
+.form-group input, .form-group select{
+  width:100%;background:var(--bg2);border:1px solid var(--border);
+  color:var(--text);padding:12px 14px;font-family:var(--sans);font-size:14px;
+  outline:none;transition:border-color 0.2s;
+}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group select option{background:var(--bg2)}
+.role-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+.role-btn{
+  padding:12px;background:var(--bg2);border:2px solid var(--border);
+  color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;
+}
+.role-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(232,160,32,0.08)}
+.btn-primary{
+  width:100%;padding:14px;background:var(--accent);border:none;
+  color:#000;font-family:var(--sans);font-size:13px;font-weight:800;
+  letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;
+}
+.btn-primary:hover{background:#ffb830}
+
+/* ─── HEADER ─── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:60px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  border-bottom:2px solid var(--accent);
+}
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-hex{
+  width:30px;height:30px;background:var(--accent);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  flex-shrink:0;
+}
+.logo-text{font-size:15px;font-weight:900;letter-spacing:2px;color:var(--text)}
+.logo-text span{color:var(--accent)}
+.header-center{display:flex;gap:0}
+.nav-btn{
+  padding:0 20px;height:60px;background:none;border:none;
+  color:var(--text2);font-family:var(--sans);font-size:11px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;cursor:pointer;
+  border-bottom:3px solid transparent;margin-bottom:-2px;
+  transition:all 0.2s;
+}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-btn .badge-count{
+  display:inline-block;background:var(--danger);color:#fff;
+  font-size:9px;padding:1px 5px;border-radius:8px;margin-left:4px;font-weight:700;
+}
+.header-right{display:flex;align-items:center;gap:16px}
+.clock-display{font-family:var(--mono);font-size:18px;color:var(--accent);letter-spacing:2px}
+.user-badge{
+  display:flex;align-items:center;gap:8px;padding:6px 14px;
+  background:var(--surface2);border:1px solid var(--border);
+  font-size:12px;font-weight:600;cursor:pointer;
+}
+.user-role{font-size:10px;color:var(--text2);letter-spacing:2px;text-transform:uppercase}
+.pulse{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ─── MAIN ─── */
+main{flex:1;padding:24px 28px;max-width:1600px;margin:0 auto;width:100%}
+
+/* ─── PANEL SYSTEM ─── */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp 0.3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── SECTION HEADER ─── */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sec-title{
+  font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;
+  color:var(--text2);display:flex;align-items:center;gap:10px;
+}
+.sec-title::before{content:'';width:16px;height:2px;background:var(--accent)}
+
+/* ─── KPI GRID ─── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);
+  padding:18px 20px;position:relative;overflow:hidden;
+  transition:border-color 0.2s;
+}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.kpi.g::before{background:var(--green)}
+.kpi.b::before{background:var(--blue)}
+.kpi.r::before{background:var(--danger)}
+.kpi-lbl{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:8px}
+.kpi-val{font-family:var(--mono);font-size:38px;line-height:1;color:var(--text);margin-bottom:6px}
+.kpi-val sup{font-size:14px;color:var(--text2)}
+.kpi-sub{font-size:11px;color:var(--text2)}
+
+/* ─── OBJECT GRID ─── */
+.obj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.obj-card{
+  background:var(--surface);border:1px solid var(--border);
+  padding:20px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;
+}
+.obj-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.obj-card.status-prod{border-left:3px solid var(--green)}
+.obj-card.status-wash{border-left:3px solid var(--blue)}
+.obj-card.status-pre{border-left:3px solid var(--yellow)}
+.obj-card.status-idle{border-left:3px solid var(--gray)}
+.obj-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.obj-name{font-size:14px;font-weight:700;color:var(--text)}
+.obj-code{font-family:var(--mono);font-size:11px;color:var(--text2);margin-top:2px}
+.status-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+  font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:1px solid;
+}
+.status-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.sb-prod{color:var(--green);border-color:rgba(0,212,160,0.3);background:rgba(0,212,160,0.06)}
+.sb-wash{color:var(--blue);border-color:rgba(74,143,255,0.3);background:rgba(74,143,255,0.06)}
+.sb-pre{color:var(--yellow);border-color:rgba(240,192,32,0.3);background:rgba(240,192,32,0.06)}
+.sb-idle{color:var(--gray);border-color:rgba(80,88,112,0.3);background:rgba(80,88,112,0.06)}
+.obj-time{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--text2)}
+.obj-duration{font-family:var(--mono);font-size:12px;color:var(--accent);margin-left:auto}
+.obj-params{
+  border-top:1px solid var(--border2);padding-top:10px;
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+}
+.obj-param{font-size:11px;color:var(--text2)}
+.obj-param span{color:var(--text);font-family:var(--mono);font-weight:600}
+.obj-product{
+  font-size:12px;color:var(--accent2);font-weight:600;
+  margin-bottom:8px;display:flex;align-items:center;gap:6px;
+}
+
+/* ─── BUTTONS ─── */
+.btn{
+  padding:9px 18px;border:none;font-family:var(--sans);font-size:11px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;
+}
+.btn-accent{background:var(--accent);color:#000}
+.btn-accent:hover{background:#ffb830}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-green{background:var(--green);color:#000}
+.btn-sm{padding:6px 12px;font-size:10px}
+.btn-icon{display:inline-flex;align-items:center;gap:6px}
+
+/* ─── TABLE ─── */
+.tbl-wrap{background:var(--surface);border:1px solid var(--border);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  padding:11px 14px;text-align:left;font-size:9px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;color:var(--text2);
+  background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid var(--border2);transition:background 0.15s;cursor:pointer}
+tbody tr:hover{background:rgba(232,160,32,0.03)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:12px 14px;vertical-align:middle}
+.mono-cell{font-family:var(--mono);font-size:11px}
+.ok-val{color:var(--green);font-family:var(--mono);font-weight:600}
+.nok-val{color:var(--danger);font-family:var(--mono);font-weight:600}
+.warn-val{color:var(--warn);font-family:var(--mono);font-weight:600}
+
+/* ─── FORM ─── */
+.form-screen{max-width:880px;margin:0 auto}
+.form-header{
+  background:var(--surface);border:1px solid var(--border);
+  padding:20px 24px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-left:3px solid var(--accent);
+}
+.form-header h2{font-size:18px;font-weight:800;color:var(--text)}
+.form-header p{font-size:12px;color:var(--text2);margin-top:2px}
+.form-section{
+  background:var(--surface);border:1px solid var(--border);
+  margin-bottom:12px;overflow:hidden;
+}
+.form-sec-header{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border);
+  cursor:pointer;user-select:none;
+}
+.form-sec-header:hover{background:rgba(232,160,32,0.04)}
+.form-sec-num{
+  width:24px;height:24px;border-radius:50%;background:var(--accent);
+  color:#000;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.form-sec-num.kkt{background:var(--danger)}
+.form-sec-title{font-size:13px;font-weight:700;color:var(--text)}
+.form-sec-subtitle{font-size:11px;color:var(--text2);margin-left:auto}
+.form-sec-body{padding:20px}
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field-full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{
+  font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text2);
+}
+.field label .unit{color:var(--text3);font-style:normal;font-weight:400;letter-spacing:0;text-transform:none;font-size:10px}
+.field label .limit{color:var(--accent);font-size:9px;font-weight:600;margin-left:4px}
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="datetime-local"],
+.field select,
+.field textarea{
+  background:var(--bg2);border:1px solid var(--border);
+  color:var(--text);padding:10px 12px;font-family:var(--sans);font-size:13px;
+  outline:none;transition:all 0.2s;
+  -moz-appearance:textfield;
+}
+.field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:rgba(232,160,32,0.04)}
+.field input.out-of-range{border-color:var(--danger)!important;background:rgba(240,64,64,0.06)!important}
+.field input.in-range{border-color:var(--green)!important;background:rgba(0,212,160,0.04)!important}
+.field .range-hint{font-size:10px;color:var(--text2);margin-top:-2px}
+.field .range-hint.ok{color:var(--green)}
+.field .range-hint.err{color:var(--danger)}
+.field select option{background:var(--bg2)}
+.field textarea{resize:vertical;min-height:60px}
+.check-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--bg2);border:1px solid var(--border);cursor:pointer;
+  transition:border-color 0.2s;
+}
+.check-row:hover{border-color:var(--border)}
+.check-row input[type="checkbox"]{
+  width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;
+}
+.check-row label{font-size:13px;color:var(--text);cursor:pointer;flex:1}
+.radio-group{display:flex;gap:8px}
+.radio-opt{
+  flex:1;padding:10px;background:var(--bg2);border:2px solid var(--border);
+  text-align:center;cursor:pointer;transition:all 0.2s;font-size:12px;font-weight:600;
+  color:var(--text2);
+}
+.radio-opt.selected{border-color:var(--accent);color:var(--accent);background:rgba(232,160,32,0.06)}
+.radio-opt.sel-green{border-color:var(--green);color:var(--green);background:rgba(0,212,160,0.06)}
+.radio-opt.sel-blue{border-color:var(--blue);color:var(--blue);background:rgba(74,143,255,0.06)}
+.calc-row{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;
+  background:var(--bg2);border:1px solid var(--border);font-size:12px;
+}
+.calc-lbl{color:var(--text2);flex:1}
+.calc-val{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--text)}
+.calc-val.ok{color:var(--green)}
+.calc-val.err{color:var(--danger)}
+
+/* ─── RECIPE SELECTOR ─── */
+.recipe-flow{display:none}
+.recipe-flow.visible{display:block}
+.flow-btns{display:flex;gap:8px;margin-bottom:12px}
+.flow-btn{
+  flex:1;padding:12px;background:var(--bg2);border:2px solid var(--border);
+  cursor:pointer;text-align:center;transition:all 0.2s;
+}
+.flow-btn.active{border-color:var(--accent);background:rgba(232,160,32,0.06)}
+.flow-btn .fb-val{font-size:18px;font-weight:900;font-family:var(--mono);color:var(--text);display:block}
+.flow-btn .fb-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);display:block;margin-top:2px}
+.recipe-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.recipe-pill{
+  padding:6px 14px;background:var(--bg2);border:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;color:var(--text2);cursor:pointer;transition:all 0.2s;
+}
+.recipe-pill:hover{border-color:var(--accent);color:var(--accent)}
+.recipe-pill.active{border-color:var(--accent);color:var(--accent);background:rgba(232,160,32,0.08)}
+.recipe-preview{
+  background:var(--bg2);border:1px solid var(--border);padding:14px;
+  display:none;
+}
+.recipe-preview.visible{display:block}
+.recipe-preview h4{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:10px}
+.rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rp-item{font-size:12px}
+.rp-item .rp-lbl{color:var(--text2);margin-bottom:2px}
+.rp-item .rp-val{font-family:var(--mono);color:var(--accent);font-weight:600}
+
+/* ─── STATUS CHANGE MODAL ─── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);
+  z-index:200;align-items:center;justify-content:center;
+}
+.modal-overlay.active{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  width:520px;max-height:85vh;overflow-y:auto;
+  position:relative;
+}
+.modal::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+.modal-header{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-header h3{font-size:16px;font-weight:800;color:var(--text)}
+.modal-close{
+  width:32px;height:32px;background:var(--bg2);border:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text2);transition:all 0.2s;
+}
+.modal-close:hover{color:var(--text);border-color:var(--accent)}
+.modal-body{padding:24px}
+.modal-footer{
+  padding:16px 24px;border-top:1px solid var(--border);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+
+/* ─── STATUS SELECTOR ─── */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.status-opt{
+  padding:14px;background:var(--bg2);border:2px solid var(--border);
+  cursor:pointer;transition:all 0.2s;text-align:center;
+}
+.status-opt:hover{border-color:var(--border)}
+.status-opt.sel-prod{border-color:var(--green);background:rgba(0,212,160,0.06)}
+.status-opt.sel-wash{border-color:var(--blue);background:rgba(74,143,255,0.06)}
+.status-opt.sel-pre{border-color:var(--yellow);background:rgba(240,192,32,0.06)}
+.status-opt.sel-idle{border-color:var(--gray);background:rgba(80,88,112,0.06)}
+.so-icon{font-size:20px;display:block;margin-bottom:4px}
+.so-name{font-size:12px;font-weight:700;color:var(--text)}
+.so-desc{font-size:10px;color:var(--text2);margin-top:2px}
+
+/* ─── ALARM ─── */
+.alarm-list{display:flex;flex-direction:column;gap:8px}
+.alarm-item{
+  background:var(--surface);border:1px solid var(--border);
+  padding:14px 16px;display:flex;align-items:flex-start;gap:14px;
+  border-left:3px solid var(--danger);
+}
+.alarm-item.warn{border-left-color:var(--warn)}
+.alarm-item.info{border-left-color:var(--blue)}
+.alarm-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+.alarm-content{flex:1}
+.alarm-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.alarm-detail{font-size:12px;color:var(--text2)}
+.alarm-time{font-family:var(--mono);font-size:11px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.alarm-ack{
+  padding:4px 12px;background:none;border:1px solid var(--border);
+  color:var(--text2);font-size:10px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;white-space:nowrap;
+}
+.alarm-ack:hover{border-color:var(--accent);color:var(--accent)}
+.alarm-acked{opacity:0.4}
+
+/* ─── FILTER BAR ─── */
+.filter-bar{
+  display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;
+}
+.filter-bar select,.filter-bar input{
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text);padding:8px 12px;font-family:var(--sans);font-size:12px;outline:none;
+}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--accent)}
+.filter-bar select option{background:var(--bg2)}
+
+/* ─── REPORT ─── */
+.report-period{display:flex;gap:8px;margin-bottom:20px}
+.period-btn{
+  padding:8px 16px;background:var(--bg2);border:1px solid var(--border);
+  color:var(--text2);font-size:11px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;transition:all 0.2s;
+}
+.period-btn.active{background:rgba(232,160,32,0.08);border-color:var(--accent);color:var(--accent)}
+.chart-area{
+  background:var(--surface);border:1px solid var(--border);
+  padding:24px;margin-bottom:16px;
+}
+.chart-title{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:16px}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;background:var(--accent);opacity:0.7;transition:all 0.3s}
+.bar-wrap:hover .bar{opacity:1}
+.bar-lbl{font-size:9px;color:var(--text2);text-align:center}
+.bar-val{font-size:9px;font-family:var(--mono);color:var(--accent)}
+
+/* ─── SETTINGS ─── */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.setting-card{background:var(--surface);border:1px solid var(--border);padding:20px}
+.setting-title{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid var(--border2);font-size:13px;
+}
+.setting-row:last-child{border-bottom:none}
+.setting-lbl{color:var(--text2)}
+.setting-val{display:flex;align-items:center;gap:8px}
+.setting-val input{
+  background:var(--bg2);border:1px solid var(--border);color:var(--text);
+  padding:6px 10px;font-family:var(--mono);font-size:13px;width:100px;outline:none;
+  -moz-appearance:textfield;
+}
+.setting-val input::-webkit-outer-spin-button,.setting-val input::-webkit-inner-spin-button{-webkit-appearance:none}
+.setting-val input:focus{border-color:var(--accent)}
+.setting-unit{font-size:10px;color:var(--text2)}
+
+/* ─── TOAST ─── */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--surface2);border:1px solid var(--border);
+  padding:14px 20px;font-size:13px;color:var(--text);
+  transform:translateX(120%);transition:transform 0.3s;max-width:320px;
+  border-left:3px solid var(--green);
+}
+#toast.show{transform:translateX(0)}
+#toast.err{border-left-color:var(--danger)}
+#toast.warn{border-left-color:var(--warn)}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .obj-grid{grid-template-columns:repeat(2,1fr)}
+  .settings-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .kpi-grid,.obj-grid{grid-template-columns:1fr}
+  .header-center{display:none}
+  main{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-login">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="hex">⬡</div>
+      <h1>UHT PRAĆENJE</h1>
+      <p>Sterilizacija mlijeka — evidencija procesa</p>
+    </div>
+    <div class="form-group">
+      <label>Korisničko ime</label>
+      <input type="text" id="login-user" placeholder="npr. operater1" value="operater1">
+    </div>
+    <div class="form-group">
+      <label>Lozinka</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="1234">
+    </div>
+    <div class="form-group">
+      <label>Uloga</label>
+      <div class="role-btns">
+        <div class="role-btn active" data-role="operater" onclick="selectRole(this)">⚙ Operater</div>
+        <div class="role-btn" data-role="management" onclick="selectRole(this)">📊 Management</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="login()">PRIJAVA →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MAIN APP SCREEN
+═══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-app">
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-hex"></div>
+      <div>
+        <div class="logo-text">UHT <span>STERILIZACIJA</span></div>
+        <div style="font-size:10px;color:var(--text2);letter-spacing:2px">PRAĆENJE PROCESA</div>
+      </div>
+    </div>
+    <div class="header-center">
+      <button class="nav-btn active" data-panel="dashboard" onclick="showPanel(this)">Dashboard</button>
+      <button class="nav-btn" data-panel="novi-unos" onclick="showPanel(this)">Novi Unos</button>
+      <button class="nav-btn" data-panel="povijest" onclick="showPanel(this)">Povijest</button>
+      <button class="nav-btn" data-panel="alarmi" onclick="showPanel(this)">Alarmi <span class="badge-count" id="alarm-count">2</span></button>
+      <button class="nav-btn mgmt-only" data-panel="izvjestaji" onclick="showPanel(this)">Izvještaji</button>
+      <button class="nav-btn" data-panel="postavke" onclick="showPanel(this)">Postavke</button>
+    </div>
+    <div class="header-right">
+      <div class="pulse"></div>
+      <div class="clock-display" id="clock">00:00:00</div>
+      <div class="user-badge" onclick="logout()">
+        <div>
+          <div style="font-size:13px;font-weight:700" id="user-name">Operater1</div>
+          <div class="user-role" id="user-role">Operater</div>
+        </div>
+        <span style="color:var(--text2);font-size:16px">⎋</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi g">
+          <div class="kpi-lbl">U Proizvodnji</div>
+          <div class="kpi-val" id="kpi-prod">2</div>
+          <div class="kpi-sub">Aktivna sterilizacija</div>
+        </div>
+        <div class="kpi b">
+          <div class="kpi-lbl">Pranje</div>
+          <div class="kpi-val" id="kpi-wash">1</div>
+          <div class="kpi-sub">CIP / AIC postupak</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Predsterilizacija</div>
+          <div class="kpi-val" id="kpi-pre">1</div>
+          <div class="kpi-sub">Priprema za prod.</div>
+        </div>
+        <div class="kpi r">
+          <div class="kpi-lbl">Alarmi</div>
+          <div class="kpi-val">2</div>
+          <div class="kpi-sub">Neakceptirani</div>
+        </div>
+      </div>
+
+      <div class="sec-header">
+        <div class="sec-title">Stanje Objekata</div>
+        <button class="btn btn-accent btn-sm btn-icon" onclick="openNewEntryFromDash()">+ Novi Unos</button>
+      </div>
+      <div class="obj-grid" id="obj-grid"><!-- rendered by JS --></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <div class="sec-header"><div class="sec-title">Zadnji Unosi</div></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Objekt</th><th>Status</th><th>Operater</th><th>Temp. KKT</th><th>Vrijeme</th></tr></thead>
+              <tbody id="last-entries-body"><!-- JS --></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="sec-header"><div class="sec-title">Aktivni Alarmi</div></div>
+          <div class="alarm-list" id="dash-alarms"><!-- JS --></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── NOVI UNOS ─── -->
+    <div class="panel" id="panel-novi-unos">
+      <!-- Step 1: Odabir objekta -->
+      <div id="step-odabir" class="form-screen">
+        <div class="form-header">
+          <div><h2>Novi Unos</h2><p>Odaberite objekt i postavite status</p></div>
+        </div>
+        <div class="form-section">
+          <div class="form-sec-header">
+            <div class="form-sec-num">1</div>
+            <div class="form-sec-title">Odabir Objekta</div>
+          </div>
+          <div class="form-sec-body">
+            <div class="fields-grid">
+              <div class="field">
+                <label>Objekt</label>
+                <select id="sel-objekt" onchange="onObjectChange()">
+                  <option value="">— Odaberite objekt —</option>
+                  <option value="ST-TUBE">Sterilizator Steritube (ST-TUBE)</option>
+                  <option value="ST-VTIS">Sterilizator VTIS (ST-VTIS)</option>
+                  <option value="TK-TUBE">Steritank Steritube (TK-TUBE)</option>
+                  <option value="TK-VTIS">Steritank VTIS (TK-VTIS)</option>
+                  <option value="TK-93">Tank 93 (TK-93)</option>
+                  <option value="RECLAIM">Reclaim Tank (RECLAIM)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Datum i Vrijeme</label>
+                <input type="datetime-local" id="entry-datetime">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-section" id="sec-status" style="display:none">
+          <div class="form-sec-header">
+            <div class="form-sec-num">2</div>
+            <div class="form-sec-title">Novi Status</div>
+          </div>
+          <div class="form-sec-body">
+            <div class="status-grid">
+              <div class="status-opt" data-status="Proizvodnja" onclick="selectStatus(this)">
+                <span class="so-icon">▶</span>
+                <div class="so-name">Proizvodnja</div>
+                <div class="so-desc">Unos parametara sterilizacije</div>
+              </div>
+              <div class="status-opt" data-status="Pranje" onclick="selectStatus(this)">
+                <span class="so-icon">🧹</span>
+                <div class="so-name">Pranje</div>
+                <div class="so-desc">CIP / AIC</div>
+              </div>
+              <div class="status-opt" data-status="Predsterilizacija" onclick="selectStatus(this)">
+                <span class="so-icon">🔥</span>
+                <div class="so-name">Predsterilizacija</div>
+                <div class="so-desc">Priprema sustava</div>
+              </div>
+              <div class="status-opt" data-status="Mirovanje" onclick="selectStatus(this)">
+                <span class="so-icon">⏸</span>
+                <div class="so-name">Mirovanje</div>
+                <div class="so-desc">Objekt van pogona</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <button class="btn btn-accent" onclick="proceedToForm()">Dalje →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Dynamic Form -->
+      <div id="step-forma" style="display:none" class="form-screen">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ─── POVIJEST ─── -->
+    <div class="panel" id="panel-povijest">
+      <div class="sec-header">
+        <div class="sec-title">Povijest Unosa</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm mgmt-only" onclick="exportXLS()">⬇ Export XLS</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <select id="filter-objekt" onchange="renderHistory()">
+          <option value="">Svi objekti</option>
+          <option value="ST-TUBE">ST-TUBE</option>
+          <option value="ST-VTIS">ST-VTIS</option>
+          <option value="TK-TUBE">TK-TUBE</option>
+          <option value="TK-VTIS">TK-VTIS</option>
+          <option value="TK-93">TK-93</option>
+          <option value="RECLAIM">RECLAIM</option>
+        </select>
+        <select id="filter-status" onchange="renderHistory()">
+          <option value="">Svi statusi</option>
+          <option value="Proizvodnja">Proizvodnja</option>
+          <option value="Pranje">Pranje</option>
+          <option value="Predsterilizacija">Predsterilizacija</option>
+          <option value="Mirovanje">Mirovanje</option>
+        </select>
+        <input type="date" id="filter-date-from" onchange="renderHistory()" placeholder="Od">
+        <input type="date" id="filter-date-to" onchange="renderHistory()" placeholder="Do">
+        <button class="btn btn-outline btn-sm" onclick="clearFilters()">✕ Briši filtere</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Datum/Vrijeme</th><th>Objekt</th><th>Status</th><th>Proizvod / Pranje</th><th>LOT/Recept</th><th>TSL/TT-342 (°C)</th><th>Razlika (°C)</th><th>Status KKT</th><th>Operater</th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── ALARMI ─── -->
+    <div class="panel" id="panel-alarmi">
+      <div class="sec-header">
+        <div class="sec-title">Alarmi i Odstupanja</div>
+        <button class="btn btn-outline btn-sm" onclick="ackAllAlarms()">✔ Akceptiraj sve</button>
+      </div>
+      <div class="alarm-list" id="alarms-full"><!-- JS --></div>
+    </div>
+
+    <!-- ─── IZVJEŠTAJI (management) ─── -->
+    <div class="panel" id="panel-izvjestaji">
+      <div class="sec-header"><div class="sec-title">Izvještaji i Analitika</div></div>
+      <div class="report-period">
+        <button class="period-btn active" onclick="setPeriod('day',this)">Danas</button>
+        <button class="period-btn" onclick="setPeriod('week',this)">Tjedan</button>
+        <button class="period-btn" onclick="setPeriod('month',this)">Mjesec</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div class="chart-area">
+          <div class="chart-title">Temperatura Sterilizacije — TSL-42 / TT-342 (°C)</div>
+          <div class="chart-bars" id="temp-chart"></div>
+          <div style="display:flex;gap:16px;margin-top:10px;font-size:10px;color:var(--text2)">
+            <span style="color:var(--danger)">■ Min limit: 138.5°C</span>
+            <span style="color:var(--accent)">■ Izmjereno</span>
+          </div>
+        </div>
+        <div class="chart-area">
+          <div class="chart-title">Broj Unosa po Objektu</div>
+          <div class="chart-bars" id="count-chart"></div>
+        </div>
+      </div>
+      <div class="sec-header" style="margin-top:16px"><div class="sec-title">Sumarni Pregled</div>
+        <button class="btn btn-accent btn-sm" onclick="exportXLS()">⬇ Export XLS</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Objekt</th><th>Broj unosa</th><th>Prod. sati</th><th>Avg. TSL/TT (°C)</th><th>Min TSL/TT (°C)</th><th>Alarmi</th><th>Status KKT</th></tr></thead>
+          <tbody id="report-body"><!-- JS --></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── POSTAVKE ─── -->
+    <div class="panel" id="panel-postavke">
+      <div class="sec-header"><div class="sec-title">Postavke i CCP Granice</div></div>
+      <div class="settings-grid">
+        <div class="setting-card">
+          <div class="setting-title">Steritube — CCP Limiti (Proizvodnja)</div>
+          <div class="setting-row"><span class="setting-lbl">TSL-42 Sterilizacija</span><div class="setting-val"><input type="number" value="139" id="lim-tsl42"> <span class="setting-unit">°C ±0.5</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TE-45 Kontrolna temp.</span><div class="setting-val"><input type="number" value="139" id="lim-te45"> <span class="setting-unit">°C ±0.5</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-09 Vruća voda max</span><div class="setting-val"><input type="number" value="144" id="lim-tt09"> <span class="setting-unit">°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-06 Ulaz u tank min</span><div class="setting-val"><input type="number" value="18" id="lim-tt06min"> <span class="setting-unit">°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-06 Ulaz u tank max</span><div class="setting-val"><input type="number" value="25" id="lim-tt06max"> <span class="setting-unit">°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Razlika TSL/TE max</span><div class="setting-val"><input type="number" value="0.5" step="0.1" id="lim-diff"> <span class="setting-unit">°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Protok vruće vode min</span><div class="setting-val"><input type="number" value="12500" id="lim-pwmin"> <span class="setting-unit">l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Protok vruće vode max</span><div class="setting-val"><input type="number" value="13500" id="lim-pwmax"> <span class="setting-unit">l/h</span></div></div>
+          <div style="margin-top:14px;text-align:right">
+            <button class="btn btn-accent btn-sm" onclick="saveLimits()">Spremi</button>
+          </div>
+        </div>
+        <div class="setting-card">
+          <div class="setting-title">VTIS — CCP Limiti (Proizvodnja)</div>
+          <div class="setting-row"><span class="setting-lbl">TT-342 min (°C)</span><div class="setting-val"><input type="number" value="137" id="lim-tt342"> <span class="setting-unit">°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Razlika TT-342/TE-345</span><div class="setting-val"><input type="number" value="0.5" step="0.1" id="lim-vdiff"> <span class="setting-unit">°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">DPI 61 min</span><div class="setting-val"><input type="number" value="0.8" step="0.1"> <span class="setting-unit">bar</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">DPI 63 min</span><div class="setting-val"><input type="number" value="0.8" step="0.1"> <span class="setting-unit">bar</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-440 / TT-485 min</span><div class="setting-val"><input type="number" value="110"> <span class="setting-unit">°C</span></div></div>
+          <div style="margin-top:14px;text-align:right">
+            <button class="btn btn-accent btn-sm" onclick="saveLimits()">Spremi</button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">Predsterilizacija — Steritube</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:10px 0 6px">STERITANK</div>
+          <div class="setting-row"><span class="setting-lbl">Odmjeravanje vremena</span><div class="setting-val"><span style="color:var(--accent);font-weight:700">1800 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-170 min</span><div class="setting-val"><span style="color:var(--accent)">125°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-160 min</span><div class="setting-val"><span style="color:var(--accent)">125°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-140 min</span><div class="setting-val"><span style="color:var(--accent)">125°C</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:10px 0 6px">STERILIZATOR</div>
+          <div class="setting-row"><span class="setting-lbl">Odmjeravanje vremena</span><div class="setting-val"><span style="color:var(--accent);font-weight:700">1800 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TSL-42 min</span><div class="setting-val"><span style="color:var(--accent)">129°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TI-06 min</span><div class="setting-val"><span style="color:var(--accent)">125°C</span></div></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">Predsterilizacija — VTIS</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:10px 0 6px">TANK T001</div>
+          <div class="setting-row"><span class="setting-lbl">Odmjeravanje vremena</span><div class="setting-val"><span style="color:var(--accent);font-weight:700">1800 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TE-440, 460, 470, 485 min</span><div class="setting-val"><span style="color:var(--accent)">125°C</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:10px 0 6px">STERILIZATOR VTIS</div>
+          <div class="setting-row"><span class="setting-lbl">Odmjeravanje vremena</span><div class="setting-val"><span style="color:var(--accent);font-weight:700">1800 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-342 min</span><div class="setting-val"><span style="color:var(--accent)">148°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-71 min</span><div class="setting-val"><span style="color:var(--accent)">125°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">TT-381 min</span><div class="setting-val"><span style="color:var(--accent)">130°C</span></div></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">Pranje CIP — VTIS Sterilizator</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin:10px 0 6px">LUŽINA (HT/LT)</div>
+          <div class="setting-row"><span class="setting-lbl">Protok</span><div class="setting-val"><span style="color:var(--blue)">8.000 / 16.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vrijeme</span><div class="setting-val"><span style="color:var(--blue)">1800 / 1200 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vodljivost</span><div class="setting-val"><span style="color:var(--blue)">105–155 mS</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Temperatura TT-44</span><div class="setting-val"><span style="color:var(--blue)">≥80°C</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#d97706;margin:10px 0 6px">KISELINA (HT/LT)</div>
+          <div class="setting-row"><span class="setting-lbl">Protok</span><div class="setting-val"><span style="color:#d97706">8.000 / 16.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vrijeme</span><div class="setting-val"><span style="color:#d97706">600 / 1200 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vodljivost</span><div class="setting-val"><span style="color:#d97706">70–120 mS</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Temperatura TT-44</span><div class="setting-val"><span style="color:#d97706">65–85°C</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin:10px 0 6px">AIC LUŽINA</div>
+          <div class="setting-row"><span class="setting-lbl">Protok</span><div class="setting-val"><span style="color:var(--green)">6.000 ili 8.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vrijeme</span><div class="setting-val"><span style="color:var(--green)">1200 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vodljivost</span><div class="setting-val"><span style="color:var(--green)">105–155 mS</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Temperatura TT-342</span><div class="setting-val"><span style="color:var(--green)">137–148°C (ovisno o receptu)</span></div></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">Pranje CIP — Steritube Sterilizator</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin:10px 0 6px">LUŽINA</div>
+          <div class="setting-row"><span class="setting-lbl">Protok</span><div class="setting-val"><span style="color:var(--blue)">17.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vrijeme</span><div class="setting-val"><span style="color:var(--blue)">3000 sec (50 min)</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Koncentracija</span><div class="setting-val"><span style="color:var(--blue)">2 ±0.5 %</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Temperatura TI-02</span><div class="setting-val"><span style="color:var(--blue)">≥80°C</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#d97706;margin:10px 0 6px">KISELINA</div>
+          <div class="setting-row"><span class="setting-lbl">Protok</span><div class="setting-val"><span style="color:#d97706">17.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Vrijeme</span><div class="setting-val"><span style="color:#d97706">1200 sec (20 min)</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Koncentracija</span><div class="setting-val"><span style="color:#d97706">1 ±0.3 %</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Temperatura TI-02</span><div class="setting-val"><span style="color:#d97706">60–65°C max</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:10px 0 6px">ISPIRAK</div>
+          <div class="setting-row"><span class="setting-lbl">pH ispirka</span><div class="setting-val"><span style="color:var(--accent)">7.0 ±1</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin:10px 0 6px">AIC (TSL-42)</div>
+          <div class="setting-row"><span class="setting-lbl">Vodljivost</span><div class="setting-val"><span style="color:var(--green)">105–155 mS</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Temperatura TSL-42</span><div class="setting-val"><span style="color:var(--green)">prema receptu</span></div></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">Pranje CIP — Sterilni Tankovi</div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:10px 0 6px">TANK T001 (VTIS)</div>
+          <div class="setting-row"><span class="setting-lbl">Lužina — Protok</span><div class="setting-val"><span style="color:var(--blue)">18.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Lužina — Vrijeme</span><div class="setting-val"><span style="color:var(--blue)">2200 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Lužina — Konc.</span><div class="setting-val"><span style="color:var(--blue)">2 ±0.5 %</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Lužina — Temp.</span><div class="setting-val"><span style="color:var(--blue)">≥80°C</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Kiselina — Protok</span><div class="setting-val"><span style="color:#d97706">18.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Kiselina — Vrijeme</span><div class="setting-val"><span style="color:#d97706">1200 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Kiselina — Konc.</span><div class="setting-val"><span style="color:#d97706">1 ±0.3 %</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Kiselina — Temp.</span><div class="setting-val"><span style="color:#d97706">60–65°C max</span></div></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin:10px 0 6px">TANK STERITUBE</div>
+          <div class="setting-row"><span class="setting-lbl">Lužina — Protok</span><div class="setting-val"><span style="color:var(--blue)">17.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Lužina — Vrijeme</span><div class="setting-val"><span style="color:var(--blue)">3000 sec</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Kiselina — Protok</span><div class="setting-val"><span style="color:#d97706">17.000 l/h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Kiselina — Vrijeme</span><div class="setting-val"><span style="color:#d97706">1200 sec</span></div></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">Notifikacije i Alarmi</div>
+          <div class="setting-row"><span class="setting-lbl">Alarm temperatura KKT</span><div class="setting-val"><label style="font-size:13px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)"> Uključeno</label></div></div>
+          <div class="setting-row"><span class="setting-lbl">Alarm razlika tlaka</span><div class="setting-val"><label style="font-size:13px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)"> Uključeno</label></div></div>
+          <div class="setting-row"><span class="setting-lbl">Podsjetnik kontrole (h)</span><div class="setting-val"><input type="number" value="4" style="background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:6px 10px;font-size:13px;width:70px;outline:none"> <span class="setting-unit">h</span></div></div>
+          <div class="setting-row"><span class="setting-lbl">Eskalacija na mgmt</span><div class="setting-val"><label style="font-size:13px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--accent)"> Uključeno</label></div></div>
+        </div>
+        <div class="setting-card">
+          <div class="setting-title">Korisnički Računi</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Upravljanje korisnicima i ulogama</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead><tr style="border-bottom:1px solid var(--border2)"><th style="text-align:left;padding:8px 0;color:var(--text2);font-size:10px;letter-spacing:2px">KORISNIK</th><th style="text-align:left;padding:8px 0;color:var(--text2);font-size:10px;letter-spacing:2px">ULOGA</th><th></th></tr></thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border2)"><td style="padding:8px 0">operater1</td><td><span style="color:var(--blue);font-size:10px;letter-spacing:1px">OPERATER</span></td><td></td></tr>
+              <tr style="border-bottom:1px solid var(--border2)"><td style="padding:8px 0">operater2</td><td><span style="color:var(--blue);font-size:10px;letter-spacing:1px">OPERATER</span></td><td></td></tr>
+              <tr><td style="padding:8px 0">manager1</td><td><span style="color:var(--accent);font-size:10px;letter-spacing:1px">MANAGEMENT</span></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ─── MODAL: Detalji objekta ─── -->
+<div class="modal-overlay" id="modal-obj">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-obj-title">Detalji objekta</h3>
+      <div class="modal-close" onclick="closeModal('modal-obj')">×</div>
+    </div>
+    <div class="modal-body" id="modal-obj-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-obj')">Zatvori</button>
+      <button class="btn btn-accent" onclick="goToNewEntry()">+ Novi Unos</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL: Detalji unosa ─── -->
+<div class="modal-overlay" id="modal-entry">
+  <div class="modal" style="width:640px">
+    <div class="modal-header">
+      <h3 id="modal-entry-title">Detalji Unosa</h3>
+      <div class="modal-close" onclick="closeModal('modal-entry')">×</div>
+    </div>
+    <div class="modal-body" id="modal-entry-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-entry')">Zatvori</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let currentUser = {name:'operater1', role:'operater'};
+let selectedRole = 'operater';
+let currentObj = null;
+let currentStatus = null;
+
+// CCP Limits
+const LIMITS = {
+  'ST-TUBE': {
+    // Proizvodnja — iz steritube_limiti.xlsx
+    it02: {min:70, cil:80},           // TT-02/IT-02 homogenizacija: 80°C > 70°C
+    tsl42: {val:139, tol:0.5},        // TSL-42: 139°C ±0.5°C → 138.5–139.5°C
+    te45:  {val:139, tol:0.5},        // TE-45:  139°C ±0.5°C → 138.5–139.5°C
+    diff:  {max:0.5},                 // Razlika TSL-42/TE-45 < 0.5°C
+    tt09:  {max:144},                 // TT-09 vruća voda < 144°C
+    tt06:  {min:18, max:25},          // TT-06 ulaz u tank: 18–25°C
+    pw:    {min:12500, max:13500},    // Protok vruće vode: 12 500–13 500 l/h
+    te140: {min:110},                 // TE-140 kraj sterilne linije > 110°C
+    te160: {min:110},                 // TE-160 kraj linije > 110°C
+    pi03pi09: {min:0.8},              // PI03−PI09 razlika > 0.8 bar
+    pi04v:    {min:0.8},              // PI04−Sek.V razlika > 0.8 bar
+
+    // Predsterilizacija Steritanka — iz Knjiga nadzora (STERITUBE sheet)
+    pred_tank_sec:  1800,             // Odmjeravanje vremena: 1800 sec
+    pred_tt170: {min:125},            // TT-170 min 125°C
+    pred_tt160: {min:125},            // TT-160 min 125°C
+    pred_tt140: {min:125},            // TT-140 min 125°C
+
+    // Predsterilizacija Sterilizatora — iz Knjiga nadzora (STERITUBE sheet)
+    pred_ster_sec: 1800,              // Odmjeravanje vremena: 1800 sec
+    pred_tsl42: {min:129},            // TSL-42 min 129°C
+    pred_ti06:  {min:125},            // TI-06 min 125°C
+
+    // Pranje CIP — Sterilizator Steritube (iz Knjiga nadzora)
+    cip_luzina_protok: 17000,         // l/h
+    cip_luzina_sec:    3000,          // sekundi
+    cip_luzina_konc:   '2±0.5',      // % (vodljivost m/S)
+    cip_luzina_temp:   80,            // °C min (≥80)
+    cip_kis_protok:    17000,         // l/h
+    cip_kis_sec:       1200,          // sekundi
+    cip_kis_konc:      '1±0.3',      // % (vodljivost m/S)
+    cip_kis_temp_max:  65,            // °C max (60–65)
+    cip_ispirak_pH:    {val:7.0, tol:1.0},  // pH 7.0 ±1
+
+    // Pranje CIP — Steritank Steritube (isti limiti kao sterilizator)
+    cip_tank_luzina_protok: 17000,
+    cip_tank_luzina_sec:    3000,
+    cip_tank_luzina_konc:   '2±0.5',
+    cip_tank_luzina_temp:   80,
+    cip_tank_kis_protok:    17000,
+    cip_tank_kis_sec:       1200,
+    cip_tank_kis_konc:      '1±0.3',
+    cip_tank_kis_temp_max:  65,
+
+    // AIC (Aseptičko međupranje) — Steritube koristi TSL-42 umjesto TT44
+    aic_sec:  1200,                   // sekundi (lužina)
+    aic_vodlj: '105-155',             // vodljivost mS
+    aic_temp_sensor: 'TSL-42',        // senzor za AIC temperaturu
+  },
+
+  'ST-VTIS': {
+    // Proizvodnja
+    tt342: {min:137}, te345: {min:137},  // min ovisi o receptu; apsolutni min 137°C
+    diff:  {max:0.5},                     // Razlika TT-342/TE-345 < 0.5°C
+    dpi61: {min:0.8}, dpi63: {min:0.8},  // DPI razlike > 0.8 bar
+    tt440: {min:110}, tt485: {min:110},   // Krajevi linije > 110°C
+
+    // Predsterilizacija Tank T001 — iz Knjiga nadzora (VTIS sheet)
+    pred_tank_sec:  1800,             // Odmjeravanje: 1800 sec
+    pred_te440: {min:125},            // TE-440 min 125°C
+    pred_te460: {min:125},            // TE-460 min 125°C
+    pred_te470: {min:125},            // TE-470 min 125°C
+    pred_te485: {min:125},            // TE-485 min 125°C
+
+    // Predsterilizacija Sterilizatora VTIS — iz Knjiga nadzora (VTIS sheet)
+    pred_ster_sec:  1800,             // Odmjeravanje: 1800 sec
+    pred_tt342: {min:148},            // TT-342 min 148°C
+    pred_tt71:  {min:125},            // TT-71  min 125°C
+    pred_tt381: {min:130},            // TT-381 min 130°C
+
+    // Pranje CIP — VTIS Sterilizator (iz Prorac_unska_tablica i Knjiga nadzora)
+    cip_luzina_protok_ht: 8000,       // l/h HT
+    cip_luzina_protok_lt: 16000,      // l/h LT
+    cip_luzina_sec_ht:    1800,       // sekundi HT
+    cip_luzina_sec_lt:    1200,       // sekundi LT
+    cip_luzina_vodlj:     {min:105, max:155},   // vodljivost mS
+    cip_luzina_temp:      80,         // °C min (≥80)
+    cip_kis_protok_ht:    8000,       // l/h HT
+    cip_kis_protok_lt:    16000,      // l/h LT
+    cip_kis_sec_ht:       600,        // sekundi HT
+    cip_kis_sec_lt:       1200,       // sekundi LT
+    cip_kis_vodlj:        {min:70, max:120},     // vodljivost mS
+    cip_kis_temp:         {min:65, max:85},      // °C (65–85)
+    cip_ispirak_pH:       {val:7.0, tol:1.0},
+
+    // AIC — VTIS Sterilizator (iz Prorac_unska_tablica)
+    aic_luzina_sec:   1200,           // sekundi
+    aic_luzina_vodlj: {min:105, max:155}, // vodljivost mS
+    aic_temp_min:     137,            // °C min (137–148, ovisno o receptu)
+    aic_temp_max:     148,            // °C max
+    aic_temp_sensor:  'TT-342',       // senzor za AIC temperaturu
+
+    // Pranje CIP — Tank T001 VTIS (iz Prorac_unska_tablica i Knjiga nadzora)
+    cip_tank_luzina_protok: 18000,    // l/h
+    cip_tank_luzina_sec:    2200,     // sekundi
+    cip_tank_luzina_konc:   '2±0.5', // %
+    cip_tank_luzina_temp:   80,       // °C min
+    cip_tank_kis_protok:    18000,    // l/h
+    cip_tank_kis_sec:       1200,     // sekundi
+    cip_tank_kis_konc:      '1±0.3', // %
+    cip_tank_kis_temp_max:  65,       // °C max
+  }
+};
+
+// VTIS Recipes
+const VTIS_RECIPES = {
+  6000: {
+    1:  {ft04:'6000±50',it44:'80±2', tt342:'145±0.5',te345:'145±0.5',tt331:'80±2', tlak_hom:'150±2',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    2:  {ft04:'6000±50',it44:'75±2', tt342:'143±0.5',te345:'143±0.5',tt331:'75±2', tlak_hom:'150±2',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    4:  {ft04:'6000±50',it44:'80±2', tt342:'145±0.5',te345:'145±0.5',tt331:'80±2', tlak_hom:'200±5',tt06:'10±2', dpi:'0.8',tt440:'110'},
+    5:  {ft04:'6000±50',it44:'80±2', tt342:'148±0.5',te345:'148±0.5',tt331:'80±2', tlak_hom:'200±5',tt06:'10±2', dpi:'0.8',tt440:'110'},
+    8:  {ft04:'6000±50',it44:'80±2', tt342:'140±0.5',te345:'140±0.5',tt331:'80±2', tlak_hom:'150±2',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    14: {ft04:'6000±50',it44:'75±2', tt342:'143±0.5',te345:'143±0.5',tt331:'75±2', tlak_hom:'150±2',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    15: {ft04:'6000±50',it44:'80±2', tt342:'142±0.5',te345:'142±0.5',tt331:'80±2', tlak_hom:'150±2',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    37: {ft04:'6000±50',it44:'80±2', tt342:'145±0.5',te345:'145±0.5',tt331:'80±2', tlak_hom:'200±5',tt06:'15±2', dpi:'0.8',tt440:'110'},
+    38: {ft04:'6000±50',it44:'80±2', tt342:'143±0.5',te345:'143±0.5',tt331:'80±2', tlak_hom:'150±2',tt06:'15±2', dpi:'0.8',tt440:'110'},
+    39: {ft04:'6000±50',it44:'75±2', tt342:'140±0.5',te345:'140±0.5',tt331:'75±2', tlak_hom:'150±2',tt06:'20±2', dpi:'0.8',tt440:'110'}
+  },
+  8000: {
+    16: {ft04:'8000±50',it44:'80±2', tt342:'145±0.5',te345:'145±0.5',tt331:'80±2', tlak_hom:'180±5',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    17: {ft04:'8000±50',it44:'80±2', tt342:'143±0.5',te345:'143±0.5',tt331:'80±2', tlak_hom:'180±5',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    18: {ft04:'8000±50',it44:'80±2', tt342:'148±0.5',te345:'148±0.5',tt331:'80±2', tlak_hom:'200±5',tt06:'10±2', dpi:'0.8',tt440:'110'},
+    19: {ft04:'8000±50',it44:'80±2', tt342:'145±0.5',te345:'145±0.5',tt331:'80±2', tlak_hom:'200±5',tt06:'10±2', dpi:'0.8',tt440:'110'},
+    21: {ft04:'8000±50',it44:'75±2', tt342:'143±0.5',te345:'143±0.5',tt331:'75±2', tlak_hom:'180±5',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    23: {ft04:'8000±50',it44:'80±2', tt342:'140±0.5',te345:'140±0.5',tt331:'80±2', tlak_hom:'150±2',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    24: {ft04:'8000±50',it44:'80±2', tt342:'142±0.5',te345:'142±0.5',tt331:'80±2', tlak_hom:'150±2',tt06:'8±2',  dpi:'0.8',tt440:'110'},
+    25: {ft04:'8000±50',it44:'80±2', tt342:'145±0.5',te345:'145±0.5',tt331:'80±2', tlak_hom:'200±5',tt06:'15±2', dpi:'0.8',tt440:'110'},
+    26: {ft04:'8000±50',it44:'80±2', tt342:'143±0.5',te345:'143±0.5',tt331:'80±2', tlak_hom:'200±5',tt06:'15±2', dpi:'0.8',tt440:'110'},
+    27: {ft04:'8000±50',it44:'75±2', tt342:'140±0.5',te345:'140±0.5',tt331:'75±2', tlak_hom:'150±2',tt06:'20±2', dpi:'0.8',tt440:'110'}
+  }
+};
+
+const PRODUCTS = ['Mlijeko 2.8% m.m.','Mlijeko 3.2% m.m.','Mlijeko 1.5% m.m.','Mlijeko 0.5% m.m.','Čokoladno mlijeko','Mlijeko bez laktoze','Slatko vrhnje','Kiselo vrhnje'];
+
+// Objects state
+let objects = [
+  {id:'ST-TUBE', name:'Sterilizator Steritube', status:'Proizvodnja', startTime:new Date(Date.now()-6*3600000+30*60000), product:'Mlijeko 2.8% m.m.', washType:null, temp:142, diff:0.3, lot:'L250001', pi03:2.1, pi09:1.2, te140:125, te160:122},
+  {id:'ST-VTIS',  name:'Sterilizator VTIS',      status:'Pranje',      startTime:new Date(Date.now()-50*60000),           product:null,               washType:'CIP', temp:null, diff:null, lot:null},
+  {id:'TK-TUBE', name:'Steritank Steritube',      status:'Mirovanje',   startTime:new Date(Date.now()-2*3600000),          product:null,               washType:null, temp:null},
+  {id:'TK-VTIS',  name:'Steritank VTIS',          status:'Proizvodnja', startTime:new Date(Date.now()-3*3600000+15*60000), product:'Mlijeko 3.2% m.m.', washType:null, temp:145, diff:0.2, lot:'L250002'},
+  {id:'TK-93',   name:'Tank 93',                  status:'Predsterilizacija', startTime:new Date(Date.now()-25*60000),     product:null,               washType:null, temp:null},
+  {id:'RECLAIM', name:'Reclaim Tank',             status:'Mirovanje',   startTime:new Date(Date.now()-8*3600000),          product:null,               washType:null, temp:null}
+];
+
+// History
+let history = [
+  {id:1,datetime:'2025-02-22 06:15',objekt:'ST-TUBE',status:'Proizvodnja',product:'Mlijeko 2.8% m.m.',lot:'L250001',kkt_temp:142.1,kkt_diff:0.3,kkt_ok:true,operater:'operater1'},
+  {id:2,datetime:'2025-02-22 05:00',objekt:'ST-VTIS', status:'Pranje',    product:null,lot:null,    kkt_temp:null, kkt_diff:null, kkt_ok:true, operater:'operater1',washType:'CIP'},
+  {id:3,datetime:'2025-02-22 03:30',objekt:'TK-VTIS',status:'Proizvodnja',product:'Mlijeko 3.2% m.m.',lot:'L250002',kkt_temp:145.0,kkt_diff:0.2,kkt_ok:true,operater:'operater2'},
+  {id:4,datetime:'2025-02-21 22:10',objekt:'ST-TUBE',status:'Pranje',    product:null,lot:null,    kkt_temp:null, kkt_diff:null, kkt_ok:true, operater:'operater2',washType:'AIC'},
+  {id:5,datetime:'2025-02-21 20:00',objekt:'ST-TUBE',status:'Proizvodnja',product:'Mlijeko 1.5% m.m.',lot:'L250003',kkt_temp:138.2,kkt_diff:0.7,kkt_ok:false,operater:'operater2'},
+  {id:6,datetime:'2025-02-21 18:00',objekt:'ST-VTIS', status:'Proizvodnja',product:'Mlijeko 0.5% m.m.',lot:'L250004',kkt_temp:145.0,kkt_diff:0.3,kkt_ok:true,operater:'operater1'}
+];
+
+let alarms = [
+  {id:1,type:'danger',obj:'ST-TUBE',msg:'TSL-42 ispod limita',detail:'Izmjereno: 138.2°C — Limit: 138.5°C',time:'21.02. 20:05',acked:false},
+  {id:2,type:'warn',  obj:'ST-TUBE',msg:'Razlika TSL-42/TE-45 prekoračena',detail:'Izmjereno: 0.7°C — Max: 0.5°C',time:'21.02. 20:07',acked:false},
+  {id:3,type:'info',  obj:'TK-VTIS', msg:'Vizualna kontrola zakazana',detail:'Potrebna kontrola sterilnog dijela',time:'22.02. 10:00',acked:true}
+];
+
+let selectedVtisFlow = null;
+let selectedRecipe = null;
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', ()=>{
+  setDateTime();
+  startClock();
+  // set now in datetime field
+  const now = new Date();
+  const local = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  document.getElementById('entry-datetime').value = local;
+});
+
+function startClock(){
+  const el = document.getElementById('clock');
+  setInterval(()=>{
+    el.textContent = new Date().toLocaleTimeString('hr-HR');
+  },1000);
+}
+
+// ══════════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════════
+function selectRole(el){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  selectedRole = el.dataset.role;
+}
+
+function login(){
+  const user = document.getElementById('login-user').value.trim();
+  if(!user){showToast('Unesite korisničko ime','err');return;}
+  currentUser = {name:user, role:selectedRole};
+  document.getElementById('user-name').textContent = user;
+  document.getElementById('user-role').textContent = selectedRole === 'management' ? 'Management' : 'Operater';
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  applyRole();
+  renderDashboard();
+  renderHistory();
+  renderAlarms();
+  renderReport();
+  showToast(`Dobrodošli, ${user}!`);
+}
+
+function logout(){
+  document.getElementById('screen-app').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+}
+
+function applyRole(){
+  const isMgmt = currentUser.role === 'management';
+  document.querySelectorAll('.mgmt-only').forEach(el=>{
+    el.style.display = isMgmt ? '' : 'none';
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════
+function showPanel(btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const panelId = 'panel-' + btn.dataset.panel;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════════
+function renderDashboard(){
+  renderObjGrid();
+  renderLastEntries();
+  renderDashAlarms();
+  updateKPIs();
+}
+
+function updateKPIs(){
+  document.getElementById('kpi-prod').textContent = objects.filter(o=>o.status==='Proizvodnja').length;
+  document.getElementById('kpi-wash').textContent = objects.filter(o=>o.status==='Pranje').length;
+  document.getElementById('kpi-pre').textContent = objects.filter(o=>o.status==='Predsterilizacija').length;
+  const unacked = alarms.filter(a=>!a.acked).length;
+  document.getElementById('alarm-count').textContent = unacked;
+}
+
+function renderObjGrid(){
+  const grid = document.getElementById('obj-grid');
+  grid.innerHTML = objects.map(obj=>{
+    const cls = statusClass(obj.status);
+    const sbCls = statusBadgeClass(obj.status);
+    const dur = timeSince(obj.startTime);
+    let extra = '';
+    if(obj.status==='Proizvodnja' && obj.product) extra = `<div class="obj-product">🥛 ${obj.product}</div>`;
+    if(obj.status==='Pranje' && obj.washType) extra = `<div class="obj-product" style="color:var(--blue)">🧹 ${obj.washType}</div>`;
+    let params = '';
+    if(obj.temp) params = `
+      <div class="obj-params">
+        <div class="obj-param">KKT <span>${obj.temp}°C</span></div>
+        ${obj.lot ? `<div class="obj-param">LOT <span>${obj.lot}</span></div>` : ''}
+        ${obj.diff !== undefined && obj.diff !== null ? `<div class="obj-param">Razlika <span class="${obj.diff<=0.5?'ok-val':'nok-val'}">${obj.diff}°C</span></div>` : ''}
+        ${obj.pi03 ? `<div class="obj-param">PI03/PI09 <span>${obj.pi03}/${obj.pi09} bar</span></div>` : ''}
+      </div>`;
+    return `<div class="obj-card status-${cls}" onclick="openObjModal('${obj.id}')">
+      <div class="obj-top">
+        <div><div class="obj-name">${obj.name}</div><div class="obj-code">${obj.id}</div></div>
+        <span class="status-badge ${sbCls}">${obj.status}</span>
+      </div>
+      ${extra}
+      <div class="obj-time"><span>🕐</span><span>${formatTime(obj.startTime)}</span><span class="obj-duration">⏱ ${dur}</span></div>
+      ${params}
+    </div>`;
+  }).join('');
+}
+
+function renderLastEntries(){
+  const tbody = document.getElementById('last-entries-body');
+  tbody.innerHTML = history.slice(0,5).map(h=>{
+    const tCls = h.kkt_temp ? (h.kkt_ok?'ok-val':'nok-val') : 'mono-cell';
+    return `<tr onclick="openEntryModal(${h.id})">
+      <td>${h.objekt}</td>
+      <td><span class="status-badge ${statusBadgeClass(h.status)}">${h.status}</span></td>
+      <td style="color:var(--text2);font-size:11px">${h.operater}</td>
+      <td class="${tCls}">${h.kkt_temp ? h.kkt_temp+'°C' : '—'}</td>
+      <td class="mono-cell" style="color:var(--text2)">${h.datetime.split(' ')[1]}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDashAlarms(){
+  const cont = document.getElementById('dash-alarms');
+  const active = alarms.filter(a=>!a.acked).slice(0,3);
+  if(!active.length){cont.innerHTML='<div style="padding:20px;text-align:center;color:var(--text2);font-size:12px">✓ Nema aktivnih alarma</div>';return;}
+  cont.innerHTML = active.map(a=>`
+    <div class="alarm-item ${a.type}">
+      <span class="alarm-icon">${a.type==='danger'?'🔴':a.type==='warn'?'🟡':'🔵'}</span>
+      <div class="alarm-content">
+        <div class="alarm-title">${a.obj} — ${a.msg}</div>
+        <div class="alarm-detail">${a.detail}</div>
+      </div>
+      <span class="alarm-time">${a.time}</span>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// OBJECT MODAL
+// ══════════════════════════════════════════════════════════════
+let modalObj = null;
+function openObjModal(id){
+  modalObj = id;
+  const obj = objects.find(o=>o.id===id);
+  document.getElementById('modal-obj-title').textContent = `${obj.name} (${obj.id})`;
+  const sbCls = statusBadgeClass(obj.status);
+  const dur = timeSince(obj.startTime);
+  let extra = '';
+  if(obj.product) extra += `<div class="setting-row"><span class="setting-lbl">Proizvod</span><span style="color:var(--accent2);font-weight:600">${obj.product}</span></div>`;
+  if(obj.washType) extra += `<div class="setting-row"><span class="setting-lbl">Tip pranja</span><span style="color:var(--blue);font-weight:600">${obj.washType}</span></div>`;
+  if(obj.lot) extra += `<div class="setting-row"><span class="setting-lbl">LOT</span><span class="mono-cell">${obj.lot}</span></div>`;
+  if(obj.temp) extra += `<div class="setting-row"><span class="setting-lbl">Temperatura KKT</span><span class="mono-cell ok-val">${obj.temp}°C</span></div>`;
+  if(obj.diff !== undefined && obj.diff !== null) extra += `<div class="setting-row"><span class="setting-lbl">Razlika senzora</span><span class="mono-cell ${obj.diff<=0.5?'ok-val':'nok-val'}">${obj.diff}°C ${obj.diff<=0.5?'✓':'⚠'}</span></div>`;
+
+  document.getElementById('modal-obj-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <span class="status-badge ${sbCls}" style="font-size:12px;padding:5px 14px">${obj.status}</span>
+      <span style="color:var(--text2);font-size:12px">Start: ${formatTime(obj.startTime)} — trajanje: ${dur}</span>
+    </div>
+    <div class="setting-card" style="margin-bottom:0;padding:0;background:none">
+      <div>${extra}</div>
+    </div>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border2)">
+      <div style="font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Promijeni Status</div>
+      <div class="status-grid">
+        <div class="status-opt" data-status="Proizvodnja" onclick="changeObjStatus('${id}','Proizvodnja',this)"><span class="so-icon">▶</span><div class="so-name">Proizvodnja</div></div>
+        <div class="status-opt" data-status="Pranje" onclick="changeObjStatus('${id}','Pranje',this)"><span class="so-icon">🧹</span><div class="so-name">Pranje</div></div>
+        <div class="status-opt" data-status="Predsterilizacija" onclick="changeObjStatus('${id}','Predsterilizacija',this)"><span class="so-icon">🔥</span><div class="so-name">Predsterilizacija</div></div>
+        <div class="status-opt" data-status="Mirovanje" onclick="changeObjStatus('${id}','Mirovanje',this)"><span class="so-icon">⏸</span><div class="so-name">Mirovanje</div></div>
+      </div>
+    </div>`;
+  document.getElementById('modal-obj').classList.add('active');
+}
+
+function changeObjStatus(id, status, el){
+  document.querySelectorAll('#modal-obj .status-opt').forEach(s=>s.className='status-opt');
+  const cls = {Proizvodnja:'sel-prod',Pranje:'sel-wash',Predsterilizacija:'sel-pre',Mirovanje:'sel-idle'}[status];
+  el.classList.add(cls);
+  const obj = objects.find(o=>o.id===id);
+  obj.status = status;
+  obj.startTime = new Date();
+  if(status !== 'Proizvodnja'){obj.product=null;obj.temp=null;obj.diff=null;}
+  if(status !== 'Pranje') obj.washType=null;
+  showToast(`${id}: status promijenjen u ${status}`);
+  renderDashboard();
+}
+
+function goToNewEntry(){
+  closeModal('modal-obj');
+  document.getElementById('sel-objekt').value = modalObj;
+  onObjectChange();
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('[data-panel="novi-unos"]').classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-novi-unos').classList.add('active');
+}
+
+function openNewEntryFromDash(){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('[data-panel="novi-unos"]').classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-novi-unos').classList.add('active');
+  resetForm();
+}
+
+// ══════════════════════════════════════════════════════════════
+// NEW ENTRY FORM
+// ══════════════════════════════════════════════════════════════
+function onObjectChange(){
+  const val = document.getElementById('sel-objekt').value;
+  document.getElementById('sec-status').style.display = val ? '' : 'none';
+  document.querySelectorAll('.status-opt').forEach(s=>s.className='status-opt');
+  document.getElementById('step-forma').style.display = 'none';
+  document.getElementById('step-odabir').style.display = '';
+  currentStatus = null;
+}
+
+function selectStatus(el){
+  document.querySelectorAll('#sec-status .status-opt').forEach(s=>s.className='status-opt');
+  const status = el.dataset.status;
+  const cls = {Proizvodnja:'sel-prod',Pranje:'sel-wash',Predsterilizacija:'sel-pre',Mirovanje:'sel-idle'}[status];
+  el.classList.add(cls);
+  currentStatus = status;
+}
+
+function proceedToForm(){
+  const obj = document.getElementById('sel-objekt').value;
+  if(!obj){showToast('Odaberite objekt','err');return;}
+  if(!currentStatus){showToast('Odaberite status','err');return;}
+  currentObj = obj;
+  document.getElementById('step-odabir').style.display = 'none';
+  document.getElementById('step-forma').style.display = '';
+  buildForm(obj, currentStatus);
+}
+
+function buildForm(obj, status){
+  const container = document.getElementById('step-forma');
+  const objName = objects.find(o=>o.id===obj)?.name || obj;
+  const isStTube = obj === 'ST-TUBE';
+  const isStVtis = obj === 'ST-VTIS';
+  const isSterilizator = isStTube || isStVtis;
+  const isProd = status === 'Proizvodnja';
+  const isWash = status === 'Pranje';
+
+  let html = `
+    <div class="form-header">
+      <div>
+        <h2>${objName} — ${status}</h2>
+        <p>Unos parametara · ${new Date().toLocaleDateString('hr-HR')} · ${currentUser.name}</p>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="resetForm()">← Natrag</button>
+    </div>`;
+
+  // Section 1: Identifikacija
+  html += formSection(1,'Identifikacija i Start/Stop','', ()=>{
+    let rows = `
+      <div class="fields-grid">
+        <div class="field"><label>Datum i Vrijeme</label><input type="datetime-local" id="f-datetime" value="${getNowLocal()}"></div>
+        <div class="field"><label>Operater</label><input type="text" id="f-operater" value="${currentUser.name}"></div>
+      </div>`;
+
+    if(isSterilizator && isProd){
+      rows += `
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:8px">STERITANK</div>
+            <div class="check-row" style="margin-bottom:6px"><input type="checkbox" id="f-tank-start"><label for="f-tank-start">Start proizvodnje Steritank</label></div>
+            <div class="check-row" style="margin-bottom:6px"><input type="checkbox" id="f-tank-vizual"><label for="f-tank-vizual">Vizualna kontrola steritank/linije — bez curenja ✓</label></div>
+            <div class="check-row"><input type="checkbox" id="f-tank-stop"><label for="f-tank-stop">Stop proizvodnje Steritank</label></div>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:8px">STERILIZATOR</div>
+            <div class="check-row" style="margin-bottom:6px"><input type="checkbox" id="f-ster-start"><label for="f-ster-start">Start proizvodnje ${isStVtis?'VTIS':'Steritube'}</label></div>
+            <div class="check-row" style="margin-bottom:6px"><input type="checkbox" id="f-ster-vizual"><label for="f-ster-vizual">Vizualna kontrola sterilizatora — bez curenja ✓</label></div>
+            <div class="check-row"><input type="checkbox" id="f-ster-stop"><label for="f-ster-stop">Stop proizvodnje ${isStVtis?'VTIS':'Steritube'}</label></div>
+          </div>
+        </div>`;
+    }
+    return rows;
+  });
+
+  // Section 2: Proizvod ili Pranje
+  if(isProd){
+    html += formSection(2,'Proizvod i Identifikacija','', ()=>{
+      let rows = `<div class="fields-grid">
+        <div class="field">
+          <label>Proizvod</label>
+          <select id="f-product">
+            ${PRODUCTS.map(p=>`<option value="${p}">${p}</option>`).join('')}
+          </select>
+        </div>`;
+
+      if(isStTube) rows += `
+        <div class="field"><label>Broj šarže / LOT</label><input type="text" id="f-lot" placeholder="npr. L250001"></div>
+        <div class="field"><label>Oznaka tanka sirovine</label><input type="text" id="f-tank-siro" placeholder="npr. IT-02, TK-93"></div>
+      </div>`;
+      if(isStVtis) rows += `
+        <div class="field"><label>Broj šarže / LOT</label><input type="text" id="f-lot" placeholder="npr. L250001"></div>
+        <div class="field"><label>Oznaka tanka sirovine</label><input type="text" id="f-tank-siro" placeholder="npr. TK-93"></div>
+      </div>`;
+      else rows += '</div>';
+
+      if(isStVtis){
+        rows += `
+          <div style="margin-top:14px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:8px">Odabir Recepta VTIS</div>
+            <div class="recipe-flow visible" id="recipe-flow">
+              <div class="flow-btns">
+                <div class="flow-btn" onclick="selectVtisFlow(6000,this)">
+                  <span class="fb-val">6000</span><span class="fb-lbl">l/h — Recepti 1-39</span>
+                </div>
+                <div class="flow-btn" onclick="selectVtisFlow(8000,this)">
+                  <span class="fb-val">8000</span><span class="fb-lbl">l/h — Recepti 16-27</span>
+                </div>
+              </div>
+              <div id="recipe-pills" class="recipe-grid"></div>
+              <div id="recipe-preview" class="recipe-preview">
+                <h4>Parametri recepta</h4>
+                <div class="rp-grid" id="rp-grid-inner"></div>
+              </div>
+            </div>
+          </div>`;
+      }
+      return rows;
+    });
+  }
+
+  if(isWash && isSterilizator){
+    html += formSection(2,'Tip i Vrsta Pranja','', ()=>`
+      <div class="radio-group">
+        <div class="radio-opt" onclick="selectRadio(this,'wash-type','CIP');toggleWashSections('CIP')">
+          <div style="font-size:16px">🧹</div>
+          <div style="font-weight:700">CIP</div>
+          <div style="font-size:10px;color:var(--text2)">Clean-in-Place</div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio(this,'wash-type','AIC');toggleWashSections('AIC')">
+          <div style="font-size:16px">🔬</div>
+          <div style="font-weight:700">AIC</div>
+          <div style="font-size:10px;color:var(--text2)">Aseptičko Međupranje</div>
+        </div>
+      </div>
+      ${isStVtis ? `<div id="cip-ht-lt-row" style="margin-top:12px;display:none">
+        <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:8px">Vrsta CIP (SAMO ZA CIP)</div>
+        <div class="radio-group" style="gap:8px">
+          <div class="radio-opt" onclick="selectRadio(this,'ht-lt','HT');setCipHtLtHints('HT',${obj==='ST-VTIS'?'true':'false'})">
+            <div style="font-weight:700">HT</div><div style="font-size:10px;color:var(--text2)">High Temperature</div>
+          </div>
+          <div class="radio-opt" onclick="selectRadio(this,'ht-lt','LT');setCipHtLtHints('LT',${obj==='ST-VTIS'?'true':'false'})">
+            <div style="font-weight:700">LT</div><div style="font-size:10px;color:var(--text2)">Low Temperature</div>
+          </div>
+        </div>
+      </div>` : ''}
+    `);
+
+    // CIP sections - Lužina
+    html += `<div id="wash-cip-sections" style="display:none">`;
+    html += formSection(3,'Lužina 🔵','', ()=>{
+      const isVtis = isStVtis;
+      return `
+      <div style="background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);padding:8px 14px;margin-bottom:12px;font-size:11px;color:var(--blue)">
+        📋 Limiti CIP Lužina — ${isVtis
+          ? `Protok: 8000/16000 l/h (HT/LT) | Vrijeme: 1800/1200 sec | Vodljivost: 105–155 mS | Temp: ≥80°C`
+          : `Protok: 17000 l/h | Vrijeme: 3000 sec | Konc: 2±0.5% | Temp: ≥80°C`}
+      </div>
+      <div class="fields-grid">
+        <div class="field"><label>Start (vrijeme)</label><input type="time" id="f-luzina-start"></div>
+        <div class="field"><label>Stop (vrijeme)</label><input type="time" id="f-luzina-stop"></div>
+        <div class="field"><label>Protok <span class="unit">(l/h)</span> <span class="limit">${isVtis?'8000/16000':'17000'}</span></label>
+          <input type="number" id="f-luzina-protok" placeholder="${isVtis?'8000':'17000'}" step="100" oninput="checkRange(this,${isVtis?'7000,17000':'16000,18000'})"></div>
+        <div class="field"><label>${isVtis?'Vodljivost <span class="unit">(mS)</span> <span class="limit">105–155</span>':'Koncentracija <span class="unit">(%)</span> <span class="limit">2±0.5</span>'}</label>
+          <input type="number" id="f-luzina-vodlj" placeholder="${isVtis?'130':'2'}" step="0.1" oninput="checkRange(this,${isVtis?'105,155':'1.5,2.5'})"></div>
+        <div class="field"><label>Temperatura <span class="unit">(°C)</span> <span class="limit">≥80°C</span></label>
+          <input type="number" id="f-luzina-temp" placeholder="82" step="0.1" oninput="checkRange(this,80,120)"></div>
+        <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-luzina-curenje"><label for="f-luzina-curenje">Bez curenja (DA) ✓</label></div></div>
+      </div>`;
+    });
+
+    // CIP sections - Kiselina
+    html += formSection(4,'Kiselina 🟡','', ()=>{
+      const isVtis = isStVtis;
+      return `
+      <div style="background:rgba(250,204,21,0.06);border:1px solid rgba(250,204,21,0.2);padding:8px 14px;margin-bottom:12px;font-size:11px;color:#d97706">
+        📋 Limiti CIP Kiselina — ${isVtis
+          ? `Protok: 8000/16000 l/h (HT/LT) | Vrijeme: 600/1200 sec | Vodljivost: 70–120 mS | Temp: 65–85°C`
+          : `Protok: 17000 l/h | Vrijeme: 1200 sec | Konc: 1±0.3% | Temp: 60–65°C max`}
+      </div>
+      <div class="fields-grid">
+        <div class="field"><label>Start (vrijeme)</label><input type="time" id="f-kis-start"></div>
+        <div class="field"><label>Stop (vrijeme)</label><input type="time" id="f-kis-stop"></div>
+        <div class="field"><label>Protok <span class="unit">(l/h)</span> <span class="limit">${isVtis?'8000/16000':'17000'}</span></label>
+          <input type="number" id="f-kis-protok" placeholder="${isVtis?'8000':'17000'}" step="100" oninput="checkRange(this,${isVtis?'7000,17000':'16000,18000'})"></div>
+        <div class="field"><label>${isVtis?'Vodljivost <span class="unit">(mS)</span> <span class="limit">70–120</span>':'Koncentracija <span class="unit">(%)</span> <span class="limit">1±0.3</span>'}</label>
+          <input type="number" id="f-kis-vodlj" placeholder="${isVtis?'95':'1'}" step="0.1" oninput="checkRange(this,${isVtis?'70,120':'0.7,1.3'})"></div>
+        <div class="field"><label>Temperatura <span class="unit">(°C)</span> <span class="limit">${isVtis?'65–85°C':'60–65°C max'}</span></label>
+          <input type="number" id="f-kis-temp" placeholder="${isVtis?'72':'62'}" step="0.1" oninput="checkRange(this,${isVtis?'65,85':'50,65'})"></div>
+        <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-kis-curenje"><label for="f-kis-curenje">Bez curenja (DA) ✓</label></div></div>
+      </div>`;
+    });
+
+    // CIP sections - Ispirak + Kontrole
+    html += formSection(5,'Ispirak i Kontrole čistoće','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>pH ispirka <span class="limit">7.0 ±1</span></label>
+          <input type="number" id="f-ispirak-pH" placeholder="7.0" step="0.1" oninput="checkRange(this,6,8)"></div>
+        <div class="field field-full">
+          <div class="check-row" style="margin-bottom:6px"><input type="checkbox" id="f-amortizeri"><label for="f-amortizeri">Amortizeri homogenizatora čisti (DA) ✓</label></div>
+          <div class="check-row"><input type="checkbox" id="f-zadrzi"><label for="f-zadrzi">Zadrživač čist (DA) ✓</label></div>
+        </div>
+      </div>
+    `);
+    html += `</div>`; // end #wash-cip-sections
+
+    // AIC sections
+    html += `<div id="wash-aic-sections" style="display:none">`;
+    html += formSection(3,'AIC — Parametri Pranja','', ()=>{
+      const isVtis = isStVtis;
+      return `
+      <div style="background:rgba(0,212,160,0.06);border:1px solid rgba(0,212,160,0.2);padding:8px 14px;margin-bottom:12px;font-size:11px;color:var(--green)">
+        📋 Limiti AIC Lužina — ${isVtis
+          ? `Protok: 6000 ili 8000 l/h (ovisno o receptu) | Vrijeme: 1200 sec | Vodljivost: 105–155 mS | Temp TT-342: 137–148°C`
+          : `Protok: prema receptu | Vodljivost: 105–155 mS | Temp TSL-42: prema receptu`}
+      </div>
+      <div class="fields-grid">
+        <div class="field"><label>Start (vrijeme)</label><input type="time" id="f-aic-start"></div>
+        <div class="field"><label>Stop (vrijeme)</label><input type="time" id="f-aic-stop"></div>
+        <div class="field"><label>Protok <span class="unit">(l/h)</span> <span class="limit">${isVtis?'6000 ili 8000':'prema receptu'}</span></label>
+          <input type="number" id="f-aic-protok" placeholder="${isVtis?'6000':'12000'}" step="100"></div>
+        <div class="field"><label>Vodljivost <span class="unit">(mS)</span> <span class="limit">105–155</span></label>
+          <input type="number" id="f-aic-vodlj" placeholder="130" step="0.1" oninput="checkRange(this,105,155)"></div>
+        <div class="field"><label>${isVtis?'Temperatura TT-342':'Temperatura TSL-42'} <span class="unit">(°C)</span> <span class="limit">${isVtis?'137–148':'prema receptu'}</span></label>
+          <input type="number" id="f-aic-temp" placeholder="${isVtis?'145':'139'}" step="0.1" oninput="checkRange(this,${isVtis?'137,148':'138,141'})"></div>
+        <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-aic-curenje"><label for="f-aic-curenje">Bez curenja (DA) ✓</label></div></div>
+      </div>`;
+    });
+
+    html += formSection(4,'Kontrole Čistoće','', ()=>`
+      <div class="fields-grid">
+        <div class="field field-full">
+          <div class="check-row" style="margin-bottom:6px"><input type="checkbox" id="f-aic-amortizeri"><label for="f-aic-amortizeri">Amortizeri homogenizatora čisti (DA) ✓</label></div>
+          <div class="check-row"><input type="checkbox" id="f-aic-zadrzi"><label for="f-aic-zadrzi">Zadrživač čist (DA) ✓</label></div>
+        </div>
+      </div>
+    `);
+    html += `</div>`; // end #wash-aic-sections
+  }
+
+  // Steritube Sections
+  if(isStTube && isProd){
+    html += formSection(3,'Homogenizacija 💧','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>IT-02 Temperatura <span class="unit">(°C)</span></label><input type="number" id="f-it02" placeholder="75" step="0.1" oninput="checkRange(this,70,80)"></div>
+        <div class="field"><label>Tlak homogenizacije <span class="unit">(bar)</span></label><input type="number" id="f-tlak-hom" placeholder="200" oninput="checkRange(this,180,220)"></div>
+        <div class="field field-full">
+          <div class="check-row"><input type="checkbox" id="f-homo90"><label for="f-homo90">Homogenizacija > 90% ✓ (samo za mlijeko)</label></div>
+        </div>
+      </div>`);
+
+    html += formSection(4,'KKT — Sterilizacija 🔴','kkt', ()=>`
+      <div style="background:rgba(240,64,64,0.06);border:1px solid rgba(240,64,64,0.2);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--danger)">
+        ⚠ Kritična kontrolna točka — Limit: 139 ±0.5°C | Razlika max: 0.5°C
+      </div>
+      <div class="fields-grid">
+        <div class="field">
+          <label>TSL-42 Temperatura sterilizacije <span class="unit">(°C)</span> <span class="limit">138.5–139.5</span></label>
+          <input type="number" id="f-tsl42" placeholder="139" step="0.1" oninput="calcDiff()">
+        </div>
+        <div class="field">
+          <label>TE-45 Temperatura kontrolna <span class="unit">(°C)</span> <span class="limit">138.5–139.5</span></label>
+          <input type="number" id="f-te45" placeholder="139" step="0.1" oninput="calcDiff()">
+        </div>
+      </div>
+      <div class="calc-row" style="margin-top:10px">
+        <span class="calc-lbl">Razlika TSL-42 / TE-45 (mora biti < 0.5°C)</span>
+        <span class="calc-val" id="calc-diff-tube">—</span>
+      </div>`);
+
+    html += formSection(5,'Temperature','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>TT-09 Temp. vruće vode <span class="unit">(°C)</span> <span class="limit">max 144°C</span></label><input type="number" id="f-tt09" placeholder="142" step="0.1" oninput="checkRange(this,0,144)"></div>
+        <div class="field"><label>TT-06 Temp. produkta — ulaz u tank <span class="unit">(°C)</span> <span class="limit">18–25°C</span></label><input type="number" id="f-tt06" placeholder="22" step="0.1" oninput="checkRange(this,18,25)"></div>
+        <div class="field"><label>TE-140 Temp. kraj sterilne linije <span class="unit">(°C)</span> <span class="limit">>110°C</span></label><input type="number" id="f-te140" placeholder="120" step="0.1" oninput="checkRange(this,110,999)"></div>
+        <div class="field"><label>TE-160 Temp. kraj linije sterilizatora <span class="unit">(°C)</span> <span class="limit">>110°C</span></label><input type="number" id="f-te160" placeholder="118" step="0.1" oninput="checkRange(this,110,999)"></div>
+      </div>`);
+
+    html += formSection(6,'Tlakovi i Razlike 📊','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>PI03 Tlak kraj zadržavača — produkt <span class="unit">(bar)</span></label><input type="number" id="f-pi03" placeholder="2.1" step="0.1" oninput="calcPressureDiff1()"></div>
+        <div class="field"><label>PI09 Sekcija IV — vodena strana <span class="unit">(bar)</span></label><input type="number" id="f-pi09" placeholder="1.2" step="0.1" oninput="calcPressureDiff1()"></div>
+      </div>
+      <div class="calc-row" style="margin:8px 0">
+        <span class="calc-lbl">Razlika PI03 − PI09 (mora biti > 0.8 bar)</span>
+        <span class="calc-val" id="calc-p1">—</span>
+      </div>
+      <div class="fields-grid" style="margin-top:10px">
+        <div class="field"><label>PI04 Tlak kraj sterilizatora <span class="unit">(bar)</span></label><input type="number" id="f-pi04" placeholder="1.9" step="0.1" oninput="calcPressureDiff2()"></div>
+        <div class="field"><label>Sekcija V — vodena strana <span class="unit">(bar)</span></label><input type="number" id="f-secv" placeholder="1.0" step="0.1" oninput="calcPressureDiff2()"></div>
+      </div>
+      <div class="calc-row" style="margin-top:8px">
+        <span class="calc-lbl">Razlika PI04 − Sekcija V (mora biti > 0.8 bar)</span>
+        <span class="calc-val" id="calc-p2">—</span>
+      </div>`);
+
+    html += formSection(7,'Protok i Količine','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>Protok vruće vode <span class="unit">(l/h)</span> <span class="limit">12500–13500</span></label><input type="number" id="f-pw" placeholder="13000" oninput="checkRange(this,12500,13500)"></div>
+        <div class="field"><label>Kilograma u aseptičnom tanku <span class="unit">(kg)</span></label><input type="number" id="f-kg-tank" placeholder="5000"></div>
+      </div>`);
+
+    html += formSection(8,'Punilica','', ()=>`
+      <div class="field" style="max-width:400px"><label>Oznaka punilice</label><input type="text" id="f-punilica" placeholder="npr. P-01, Tetra-1"></div>`);
+  }
+
+  // VTIS Sections
+  if(isStVtis && isProd){
+    html += formSection(3,'Protok i Predgrijavanje','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>FT-04 Protok produkta <span class="unit">(l/h)</span></label><input type="number" id="f-ft04" placeholder="6000" oninput="checkRange(this,5950,8050)"></div>
+        <div class="field"><label>IT-44 Temp. nakon predgrijavanja <span class="unit">(°C)</span> <span class="limit">78–82°C</span></label><input type="number" id="f-it44" placeholder="80" step="0.1" oninput="checkRange(this,78,82)"></div>
+      </div>`);
+
+    html += formSection(4,'KKT — Sterilizacija VTIS 🔴','kkt', ()=>`
+      <div style="background:rgba(240,64,64,0.06);border:1px solid rgba(240,64,64,0.2);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--danger)">
+        ⚠ Kritična kontrolna točka — Razlika max: 0.5°C | Min. temp. ovisi o receptu
+      </div>
+      <div class="fields-grid">
+        <div class="field"><label>TT-342 Temperatura sterilizacije <span class="unit">(°C)</span></label><input type="number" id="f-tt342" placeholder="145" step="0.1" oninput="calcDiffVtis()"></div>
+        <div class="field"><label>TE-345 Kontrolna temperatura <span class="unit">(°C)</span></label><input type="number" id="f-te345" placeholder="145" step="0.1" oninput="calcDiffVtis()"></div>
+      </div>
+      <div class="calc-row" style="margin-top:10px">
+        <span class="calc-lbl">Razlika TT-342 / TE-345 (mora biti < 0.5°C)</span>
+        <span class="calc-val" id="calc-diff-vtis">—</span>
+      </div>`);
+
+    html += formSection(5,'Homogenizacija 💧','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>TT-331 Temperatura homogenizacije <span class="unit">(°C)</span></label><input type="number" id="f-tt331" placeholder="80" step="0.1"></div>
+        <div class="field"><label>Tlak homogenizacije — manometar <span class="unit">(bar)</span></label><input type="number" id="f-tlak-hom-v" placeholder="150"></div>
+        <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-homo90v"><label for="f-homo90v">Homogenizacija > 90% ✓ (samo za mlijeko)</label></div></div>
+      </div>`);
+
+    html += formSection(6,'Temperature Produkta','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>TT-06 Temp. produkta — ulaz u tank <span class="unit">(°C)</span></label><input type="number" id="f-tt06v" placeholder="8" step="0.1"></div>
+        <div class="field"><label>TT-440 Temp. kraj sterilne linije <span class="unit">(°C)</span> <span class="limit">>110°C</span></label><input type="number" id="f-tt440" placeholder="115" step="0.1" oninput="checkRange(this,110,999)"></div>
+        <div class="field"><label>TT-485 Temp. kraj linije sterilizatora <span class="unit">(°C)</span> <span class="limit">>110°C</span></label><input type="number" id="f-tt485" placeholder="112" step="0.1" oninput="checkRange(this,110,999)"></div>
+      </div>`);
+
+    html += formSection(7,'Razlike Tlaka 📊','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>DPI 61 Razlika tlaka <span class="unit">(bar)</span> <span class="limit">>0.8</span></label><input type="number" id="f-dpi61" placeholder="1.2" step="0.01" oninput="checkRange(this,0.8,99)"></div>
+        <div class="field"><label>DPI 63 Razlika tlaka <span class="unit">(bar)</span> <span class="limit">>0.8</span></label><input type="number" id="f-dpi63" placeholder="1.1" step="0.01" oninput="checkRange(this,0.8,99)"></div>
+      </div>`);
+
+    html += formSection(8,'Količine i Punilica','', ()=>`
+      <div class="fields-grid">
+        <div class="field"><label>Kilograma u aseptičnom tanku <span class="unit">(kg)</span></label><input type="number" id="f-kg-tank" placeholder="5000"></div>
+        <div class="field"><label>Oznaka punilice</label><input type="text" id="f-punilica" placeholder="npr. P-01"></div>
+      </div>`);
+  }
+
+  // Basic wash type selector for tanks (non-sterilizator)
+  if(isWash && !isSterilizator){
+    html += formSection(2,'Tip Pranja','', ()=>`
+      <div class="radio-group">
+        <div class="radio-opt" onclick="selectRadio(this,'wash-type','CIP')">
+          <div style="font-size:16px">🧹</div>
+          <div style="font-weight:700">CIP</div>
+          <div style="font-size:10px;color:var(--text2)">Clean-in-Place</div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio(this,'wash-type','AIC')">
+          <div style="font-size:16px">🔬</div>
+          <div style="font-weight:700">AIC</div>
+          <div style="font-size:10px;color:var(--text2)">Aseptičko Međupranje</div>
+        </div>
+      </div>
+    `);
+  }
+
+
+  if(isPred && isSterilizator){
+    const L = LIMITS[obj];
+    if(isStTube){
+      html += formSection(2,'Predsterilizacija Steritanka 🔥','', ()=>`
+        <div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2);padding:8px 14px;margin-bottom:12px;font-size:11px;color:#ca8a04">
+          📋 Limiti — Odmjeravanje: <b>1800 sec</b> | TT-170, TT-160, TT-140: min <b>125°C</b> | Vizualna kontrola: bez curenja
+        </div>
+        <div class="fields-grid">
+          <div class="field"><label>Start grijanja (vrijeme)</label><input type="time" id="f-pred-tank-start-gr"></div>
+          <div class="field"><label>Start odmjeravanja (s)</label><input type="time" id="f-pred-tank-start-od"></div>
+          <div class="field"><label>TT-170 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-tt170" placeholder="130" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field"><label>TT-160 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-tt160" placeholder="128" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field"><label>TT-140 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-tt140" placeholder="126" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-pred-tank-vizual"><label for="f-pred-tank-vizual">Vizualna kontrola sterilnog dijela — bez curenja (DA) ✓</label></div></div>
+        </div>`);
+
+      html += formSection(3,'Predsterilizacija Sterilizatora Steritube 🔥','', ()=>`
+        <div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2);padding:8px 14px;margin-bottom:12px;font-size:11px;color:#ca8a04">
+          📋 Limiti — Odmjeravanje: <b>1800 sec</b> | TSL-42: min <b>129°C</b> | TI-06: min <b>125°C</b> | Vizualna kontrola: bez curenja
+        </div>
+        <div class="fields-grid">
+          <div class="field"><label>Start grijanja (vrijeme)</label><input type="time" id="f-pred-ster-start-gr"></div>
+          <div class="field"><label>Start odmjeravanja (s)</label><input type="time" id="f-pred-ster-start-od"></div>
+          <div class="field"><label>TSL-42 temperatura <span class="unit">(°C)</span> <span class="limit">min 129°C</span></label>
+            <input type="number" id="f-pred-tsl42" placeholder="131" step="0.1" oninput="checkRange(this,129,999)"></div>
+          <div class="field"><label>TI-06 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-ti06" placeholder="127" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-pred-ster-vizual"><label for="f-pred-ster-vizual">Vizualna kontrola sterilnog dijela sterilizatora — bez curenja (DA) ✓</label></div></div>
+        </div>`);
+    }
+
+    if(isStVtis){
+      html += formSection(2,'Predsterilizacija Sterilnog Tanka T001 🔥','', ()=>`
+        <div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2);padding:8px 14px;margin-bottom:12px;font-size:11px;color:#ca8a04">
+          📋 Limiti — Odmjeravanje: <b>1800 sec</b> | TE-440, TE-460, TE-470, TE-485: min <b>125°C</b> | Vizualna kontrola: bez curenja
+        </div>
+        <div class="fields-grid">
+          <div class="field"><label>Start predsterilizacije (vrijeme)</label><input type="time" id="f-pred-tank-start"></div>
+          <div class="field"><label>Start odmjeravanja (s)</label><input type="time" id="f-pred-tank-od"></div>
+          <div class="field"><label>TE-440 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-te440" placeholder="128" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field"><label>TE-460 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-te460" placeholder="127" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field"><label>TE-470 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-te470" placeholder="126" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field"><label>TE-485 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-te485" placeholder="126" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-pred-tank-vizual"><label for="f-pred-tank-vizual">Vizualna kontrola sterilnog dijela tanka i linije — bez curenja (DA) ✓</label></div></div>
+        </div>`);
+
+      html += formSection(3,'Predsterilizacija Sterilizatora VTIS 🔥','', ()=>`
+        <div style="background:rgba(234,179,8,0.06);border:1px solid rgba(234,179,8,0.2);padding:8px 14px;margin-bottom:12px;font-size:11px;color:#ca8a04">
+          📋 Limiti — Odmjeravanje: <b>1800 sec</b> | TT-342: min <b>148°C</b> | TT-71: min <b>125°C</b> | TT-381: min <b>130°C</b> | Vizualna kontrola: bez curenja
+        </div>
+        <div class="fields-grid">
+          <div class="field"><label>Start predsterilizacije (vrijeme)</label><input type="time" id="f-pred-ster-start"></div>
+          <div class="field"><label>Start odmjeravanja (s)</label><input type="time" id="f-pred-ster-od"></div>
+          <div class="field"><label>TT-342 temperatura <span class="unit">(°C)</span> <span class="limit">min 148°C</span></label>
+            <input type="number" id="f-pred-tt342" placeholder="150" step="0.1" oninput="checkRange(this,148,999)"></div>
+          <div class="field"><label>TT-71 temperatura <span class="unit">(°C)</span> <span class="limit">min 125°C</span></label>
+            <input type="number" id="f-pred-tt71" placeholder="127" step="0.1" oninput="checkRange(this,125,999)"></div>
+          <div class="field"><label>TT-381 temperatura <span class="unit">(°C)</span> <span class="limit">min 130°C</span></label>
+            <input type="number" id="f-pred-tt381" placeholder="132" step="0.1" oninput="checkRange(this,130,999)"></div>
+          <div class="field field-full"><div class="check-row"><input type="checkbox" id="f-pred-ster-vizual"><label for="f-pred-ster-vizual">Vizualna kontrola sterilnog dijela sterilizatora — bez curenja (DA) ✓</label></div></div>
+        </div>`);
+    }
+  }
+
+  // Notes always
+  const notesNum = isProd ? 9 : (isPred && isSterilizator ? 4 : (isWash && isSterilizator ? 6 : (isWash ? 3 : 2)));
+  html += formSection(notesNum,'Napomene','', ()=>`
+    <div class="field"><label>Napomene / Korektivne radnje</label><textarea id="f-notes" placeholder="Unesite napomene, odstupanja ili korektivne radnje..."></textarea></div>
+    <div class="check-row" style="margin-top:10px"><input type="checkbox" id="f-sign"><label for="f-sign">🖊 Digitalni potpis operatera — potvrđujem točnost unesenih podataka (${currentUser.name})</label></div>`);
+
+  html += `<div style="display:flex;gap:10px;justify-content:flex-end;padding:16px 0">
+    <button class="btn btn-outline" onclick="resetForm()">Odustani</button>
+    <button class="btn btn-accent btn-icon" onclick="submitForm()">✔ Spremi Unos →</button>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function formSection(num, title, type, contentFn){
+  const numClass = type === 'kkt' ? 'form-sec-num kkt' : 'form-sec-num';
+  return `
+    <div class="form-section">
+      <div class="form-sec-header" onclick="toggleSection(this)">
+        <div class="${numClass}">${num}</div>
+        <div class="form-sec-title">${title}</div>
+        <div class="form-sec-subtitle">▲</div>
+      </div>
+      <div class="form-sec-body">${contentFn()}</div>
+    </div>`;
+}
+
+function toggleSection(header){
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.form-sec-subtitle');
+  if(body.style.display === 'none'){
+    body.style.display=''; arrow.textContent='▲';
+  } else {
+    body.style.display='none'; arrow.textContent='▼';
+  }
+}
+
+function toggleWashSections(type){
+  const cipSec = document.getElementById('wash-cip-sections');
+  const aicSec = document.getElementById('wash-aic-sections');
+  const htLtRow = document.getElementById('cip-ht-lt-row');
+  if(cipSec) cipSec.style.display = type==='CIP' ? '' : 'none';
+  if(aicSec) aicSec.style.display = type==='AIC' ? '' : 'none';
+  if(htLtRow) htLtRow.style.display = type==='CIP' ? '' : 'none';
+}
+
+function setCipHtLtHints(htlt, isVtis){
+  if(!isVtis) return;
+  const L = LIMITS['ST-VTIS'];
+  // Update flow hints
+  const luzProto = document.getElementById('f-luzina-protok');
+  const kisProto = document.getElementById('f-kis-protok');
+  if(luzProto){
+    luzProto.placeholder = htlt==='HT' ? String(L.cip_luzina_protok_ht) : String(L.cip_luzina_protok_lt);
+  }
+  if(kisProto){
+    kisProto.placeholder = htlt==='HT' ? String(L.cip_kis_protok_ht) : String(L.cip_kis_protok_lt);
+  }
+}
+
+
+function selectRadio(el, group, val){
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(r=>{r.classList.remove('selected','sel-green','sel-blue');});
+  const allSameParent = el.parentElement.children;
+  Array.from(allSameParent).forEach(r=>{r.classList.remove('selected','sel-green','sel-blue');r.dataset.group=group;});
+  const cls = val==='CIP'?'sel-blue':val==='AIC'?'sel-green':'selected';
+  el.classList.add(cls);
+  el.dataset.value = val;
+}
+
+function selectVtisFlow(flow, el){
+  selectedVtisFlow = flow;
+  selectedRecipe = null;
+  document.querySelectorAll('.flow-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const pills = document.getElementById('recipe-pills');
+  const recipes = Object.keys(VTIS_RECIPES[flow]).map(Number);
+  pills.innerHTML = recipes.map(r=>`<div class="recipe-pill" onclick="selectRecipe(${flow},${r},this)">Recept ${r}</div>`).join('');
+  document.getElementById('recipe-preview').classList.remove('visible');
+}
+
+function selectRecipe(flow, recipe, el){
+  selectedRecipe = recipe;
+  document.querySelectorAll('.recipe-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const r = VTIS_RECIPES[flow][recipe];
+  const inner = document.getElementById('rp-grid-inner');
+  inner.innerHTML = Object.entries({
+    'FT-04':r.ft04,'IT-44':r.it44,'TT-342':r.tt342,'TE-345':r.te345,'TT-331':r.tt331,'Tlak hom.':r.tlak_hom,'TT-06':r.tt06,'DPI':r.dpi,'TT-440/485':r.tt440
+  }).map(([k,v])=>`<div class="rp-item"><div class="rp-lbl">${k}</div><div class="rp-val">${v}</div></div>`).join('');
+  document.getElementById('recipe-preview').classList.add('visible');
+  // Autofill fields if present
+  setTimeout(()=>{
+    if(document.getElementById('f-ft04')) document.getElementById('f-ft04').value = flow;
+    if(document.getElementById('f-it44')) document.getElementById('f-it44').value = parseInt(r.it44);
+    if(document.getElementById('f-tt342')) document.getElementById('f-tt342').value = parseFloat(r.tt342);
+    if(document.getElementById('f-te345')) document.getElementById('f-te345').value = parseFloat(r.te345);
+    if(document.getElementById('f-tt331')) document.getElementById('f-tt331').value = parseFloat(r.tt331);
+    if(document.getElementById('f-tlak-hom-v')) document.getElementById('f-tlak-hom-v').value = parseInt(r.tlak_hom);
+    if(document.getElementById('f-tt06v')) document.getElementById('f-tt06v').value = parseFloat(r.tt06);
+  },50);
+}
+
+// ─── FORM CALCULATIONS ───
+function calcDiff(){
+  const a = parseFloat(document.getElementById('f-tsl42')?.value);
+  const b = parseFloat(document.getElementById('f-te45')?.value);
+  const el = document.getElementById('calc-diff-tube');
+  if(!el) return;
+  if(!isNaN(a) && !isNaN(b)){
+    const diff = Math.abs(a-b).toFixed(2);
+    el.textContent = diff + '°C';
+    el.className = 'calc-val ' + (parseFloat(diff)<=0.5?'ok':'err');
+  } else el.textContent = '—';
+}
+function calcDiffVtis(){
+  const a = parseFloat(document.getElementById('f-tt342')?.value);
+  const b = parseFloat(document.getElementById('f-te345')?.value);
+  const el = document.getElementById('calc-diff-vtis');
+  if(!el) return;
+  if(!isNaN(a) && !isNaN(b)){
+    const diff = Math.abs(a-b).toFixed(2);
+    el.textContent = diff + '°C';
+    el.className = 'calc-val ' + (parseFloat(diff)<=0.5?'ok':'err');
+  } else el.textContent = '—';
+}
+function calcPressureDiff1(){
+  const a = parseFloat(document.getElementById('f-pi03')?.value);
+  const b = parseFloat(document.getElementById('f-pi09')?.value);
+  const el = document.getElementById('calc-p1');
+  if(!el) return;
+  if(!isNaN(a) && !isNaN(b)){
+    const diff = (a-b).toFixed(2);
+    el.textContent = diff + ' bar';
+    el.className = 'calc-val ' + (parseFloat(diff)>=0.8?'ok':'err');
+  } else el.textContent = '—';
+}
+function calcPressureDiff2(){
+  const a = parseFloat(document.getElementById('f-pi04')?.value);
+  const b = parseFloat(document.getElementById('f-secv')?.value);
+  const el = document.getElementById('calc-p2');
+  if(!el) return;
+  if(!isNaN(a) && !isNaN(b)){
+    const diff = (a-b).toFixed(2);
+    el.textContent = diff + ' bar';
+    el.className = 'calc-val ' + (parseFloat(diff)>=0.8?'ok':'err');
+  } else el.textContent = '—';
+}
+function checkRange(input, min, max){
+  const v = parseFloat(input.value);
+  if(isNaN(v)){input.className='';return;}
+  if(v >= min && v <= max) input.className='in-range';
+  else input.className='out-of-range';
+}
+
+// ─── SUBMIT ───
+function submitForm(){
+  if(!document.getElementById('f-sign')?.checked){
+    showToast('Potreban digitalni potpis operatera','err');return;
+  }
+  const tsl = parseFloat(document.getElementById('f-tsl42')?.value);
+  const te45 = parseFloat(document.getElementById('f-te45')?.value);
+  const tt342 = parseFloat(document.getElementById('f-tt342')?.value);
+  const te345 = parseFloat(document.getElementById('f-te345')?.value);
+  let kkt_temp = tsl || tt342 || null;
+  let kkt_diff = null;
+  let kkt_ok = true;
+  if(!isNaN(tsl) && !isNaN(te45)){
+    kkt_diff = Math.abs(tsl-te45);
+    if(tsl < 138.5 || tsl > 139.5 || kkt_diff > 0.5) kkt_ok = false;
+  }
+  if(!isNaN(tt342) && !isNaN(te345)){
+    kkt_diff = Math.abs(tt342-te345);
+    if(tt342 < 137 || kkt_diff > 0.5) kkt_ok = false;
+  }
+  const prod = document.getElementById('f-product')?.value;
+  const lot = document.getElementById('f-lot')?.value;
+  const washEl = document.querySelector('[data-group="wash-type"][class*="sel"]');
+  const washType = washEl?.dataset.value;
+
+  const entry = {
+    id: history.length+1,
+    datetime: new Date().toLocaleString('hr-HR').replace(',','').slice(0,16),
+    objekt: currentObj,
+    status: currentStatus,
+    product: prod||null,
+    lot: lot||null,
+    washType: washType||null,
+    kkt_temp: kkt_temp ? Math.round(kkt_temp*10)/10 : null,
+    kkt_diff: kkt_diff ? Math.round(kkt_diff*100)/100 : null,
+    kkt_ok,
+    operater: currentUser.name
+  };
+  history.unshift(entry);
+
+  // Update object state
+  const obj = objects.find(o=>o.id===currentObj);
+  if(obj){
+    obj.status = currentStatus;
+    obj.startTime = new Date();
+    obj.product = prod||null;
+    obj.washType = washType||null;
+    obj.temp = kkt_temp;
+    obj.diff = kkt_diff;
+    obj.lot = lot||null;
+  }
+
+  if(!kkt_ok && kkt_temp){
+    alarms.unshift({
+      id: alarms.length+1, type:'danger', obj:currentObj,
+      msg:'KKT temperatura izvan limita',
+      detail:`Izmjereno: ${kkt_temp}°C`,
+      time:new Date().toLocaleTimeString('hr-HR').slice(0,5), acked:false
+    });
+    updateKPIs();
+  }
+
+  showToast('Unos uspješno spremljen ✓');
+  renderHistory();
+  renderDashboard();
+  resetForm();
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('[data-panel="dashboard"]').classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-dashboard').classList.add('active');
+}
+
+function resetForm(){
+  currentObj = null; currentStatus = null;
+  document.getElementById('step-odabir').style.display='';
+  document.getElementById('step-forma').style.display='none';
+  document.getElementById('sel-objekt').value='';
+  document.getElementById('sec-status').style.display='none';
+  document.querySelectorAll('.status-opt').forEach(s=>s.className='status-opt');
+  document.getElementById('step-forma').innerHTML='';
+  selectedVtisFlow=null; selectedRecipe=null;
+}
+
+// ══════════════════════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════════════════════
+function renderHistory(){
+  let data = [...history];
+  const fo = document.getElementById('filter-objekt')?.value;
+  const fs = document.getElementById('filter-status')?.value;
+  const fd1 = document.getElementById('filter-date-from')?.value;
+  const fd2 = document.getElementById('filter-date-to')?.value;
+  if(fo) data = data.filter(h=>h.objekt===fo);
+  if(fs) data = data.filter(h=>h.status===fs);
+  if(fd1) data = data.filter(h=>h.datetime >= fd1);
+  if(fd2) data = data.filter(h=>h.datetime <= fd2+' 23:59');
+  const tbody = document.getElementById('history-body');
+  if(!tbody) return;
+  tbody.innerHTML = data.map(h=>{
+    const tCls = h.kkt_temp ? (h.kkt_ok?'ok-val':'nok-val') : '';
+    const dCls = h.kkt_diff ? (h.kkt_diff<=0.5?'ok-val':'nok-val') : '';
+    const product = h.product || (h.washType ? h.washType : '—');
+    return `<tr onclick="openEntryModal(${h.id})">
+      <td class="mono-cell" style="color:var(--text2)">#${h.id}</td>
+      <td class="mono-cell">${h.datetime}</td>
+      <td style="font-weight:600">${h.objekt}</td>
+      <td><span class="status-badge ${statusBadgeClass(h.status)}">${h.status}</span></td>
+      <td style="font-size:12px">${product}</td>
+      <td class="mono-cell">${h.lot||h.recipe||'—'}</td>
+      <td class="${tCls}">${h.kkt_temp ? h.kkt_temp+'°C' : '—'}</td>
+      <td class="${dCls}">${h.kkt_diff !== null && h.kkt_diff !== undefined ? h.kkt_diff+'°C' : '—'}</td>
+      <td>${h.kkt_temp ? (h.kkt_ok ? '<span style="color:var(--green)">✓ OK</span>' : '<span style="color:var(--danger)">⚠ NOK</span>') : '—'}</td>
+      <td style="color:var(--text2);font-size:11px">${h.operater}</td>
+    </tr>`;
+  }).join('');
+}
+
+function clearFilters(){
+  document.getElementById('filter-objekt').value='';
+  document.getElementById('filter-status').value='';
+  document.getElementById('filter-date-from').value='';
+  document.getElementById('filter-date-to').value='';
+  renderHistory();
+}
+
+function openEntryModal(id){
+  const h = history.find(x=>x.id===id);
+  if(!h) return;
+  document.getElementById('modal-entry-title').textContent = `Unos #${h.id} — ${h.objekt}`;
+  const rows = [
+    ['Datum/Vrijeme', h.datetime],
+    ['Objekt', h.objekt],
+    ['Status', `<span class="status-badge ${statusBadgeClass(h.status)}">${h.status}</span>`],
+    ['Proizvod', h.product||'—'],
+    ['Tip pranja', h.washType||'—'],
+    ['LOT/Šarža', h.lot||'—'],
+    ['KKT Temperatura', h.kkt_temp ? `<span class="${h.kkt_ok?'ok-val':'nok-val'}">${h.kkt_temp}°C</span>` : '—'],
+    ['Razlika senzora', h.kkt_diff !== null && h.kkt_diff !== undefined ? `<span class="${h.kkt_diff<=0.5?'ok-val':'nok-val'}">${h.kkt_diff}°C</span>` : '—'],
+    ['Status KKT', h.kkt_temp ? (h.kkt_ok?'<span style="color:var(--green);font-weight:700">✓ SUKLADNO</span>':'<span style="color:var(--danger);font-weight:700">⚠ NIJE SUKLADNO</span>') : '—'],
+    ['Operater', h.operater]
+  ].map(([k,v])=>`<div class="setting-row"><span class="setting-lbl">${k}</span><span>${v}</span></div>`).join('');
+  document.getElementById('modal-entry-body').innerHTML = `<div style="font-size:12px">${rows}</div>`;
+  document.getElementById('modal-entry').classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════
+// ALARMS
+// ══════════════════════════════════════════════════════════════
+function renderAlarms(){
+  const cont = document.getElementById('alarms-full');
+  if(!cont) return;
+  cont.innerHTML = alarms.map(a=>`
+    <div class="alarm-item ${a.type} ${a.acked?'alarm-acked':''}">
+      <span class="alarm-icon">${a.type==='danger'?'🔴':a.type==='warn'?'🟡':'🔵'}</span>
+      <div class="alarm-content">
+        <div class="alarm-title">${a.obj} — ${a.msg}</div>
+        <div class="alarm-detail">${a.detail}</div>
+      </div>
+      <span class="alarm-time">${a.time}</span>
+      ${!a.acked?`<button class="alarm-ack" onclick="ackAlarm(${a.id})">Akceptiraj</button>`:'<span style="font-size:10px;color:var(--green)">✓ Akceptirano</span>'}
+    </div>`).join('');
+}
+
+function ackAlarm(id){
+  const a = alarms.find(x=>x.id===id);
+  if(a) a.acked=true;
+  renderAlarms();
+  updateKPIs();
+  renderDashAlarms();
+}
+
+function ackAllAlarms(){
+  alarms.forEach(a=>a.acked=true);
+  renderAlarms();
+  updateKPIs();
+  renderDashAlarms();
+  showToast('Svi alarmi akceptirani');
+}
+
+// ══════════════════════════════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════════════════════════════
+function renderReport(){
+  renderTempChart();
+  renderCountChart();
+  renderReportTable();
+}
+
+function renderTempChart(){
+  const entries = history.filter(h=>h.kkt_temp);
+  const el = document.getElementById('temp-chart');
+  if(!el) return;
+  const vals = entries.slice(0,8).reverse();
+  const maxV = 150, minV = 135;
+  el.innerHTML = vals.map(h=>{
+    const pct = Math.round(((h.kkt_temp - minV)/(maxV-minV))*100);
+    const color = h.kkt_ok ? 'var(--accent)' : 'var(--danger)';
+    return `<div class="bar-wrap">
+      <span class="bar-val">${h.kkt_temp}</span>
+      <div class="bar" style="height:${Math.max(8,pct)}%;background:${color}"></div>
+      <span class="bar-lbl">${h.objekt.split('-')[1]}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderCountChart(){
+  const el = document.getElementById('count-chart');
+  if(!el) return;
+  const counts = {};
+  objects.forEach(o=>counts[o.id]=0);
+  history.forEach(h=>{if(counts[h.objekt]!==undefined) counts[h.objekt]++;});
+  const max = Math.max(...Object.values(counts),1);
+  el.innerHTML = Object.entries(counts).map(([k,v])=>`
+    <div class="bar-wrap">
+      <span class="bar-val">${v}</span>
+      <div class="bar" style="height:${Math.max(8,Math.round(v/max*100))}%;background:var(--accent2)"></div>
+      <span class="bar-lbl">${k.split('-')[1]}</span>
+    </div>`).join('');
+}
+
+function renderReportTable(){
+  const tbody = document.getElementById('report-body');
+  if(!tbody) return;
+  tbody.innerHTML = objects.map(obj=>{
+    const entries = history.filter(h=>h.objekt===obj.id && h.kkt_temp);
+    const temps = entries.map(h=>h.kkt_temp);
+    const avg = temps.length ? (temps.reduce((a,b)=>a+b,0)/temps.length).toFixed(1) : '—';
+    const min = temps.length ? Math.min(...temps) : '—';
+    const alm = alarms.filter(a=>a.obj===obj.id).length;
+    const allOk = entries.every(h=>h.kkt_ok);
+    return `<tr>
+      <td style="font-weight:600">${obj.id}</td>
+      <td class="mono-cell">${history.filter(h=>h.objekt===obj.id).length}</td>
+      <td class="mono-cell">${history.filter(h=>h.objekt===obj.id&&h.status==='Proizvodnja').length * 2}h</td>
+      <td class="mono-cell">${avg !== '—' ? avg+'°C' : '—'}</td>
+      <td class="${min<138.5?'nok-val':'ok-val'}">${min !== '—' ? min+'°C' : '—'}</td>
+      <td class="mono-cell" style="${alm>0?'color:var(--danger)':''}">${alm}</td>
+      <td>${entries.length ? (allOk?'<span style="color:var(--green)">✓ OK</span>':'<span style="color:var(--danger)">⚠ Odstupanja</span>') : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function setPeriod(p, btn){
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReport();
+}
+
+function exportXLS(){
+  showToast('Export XLS priprema se...','');
+  setTimeout(()=>{
+    // Build simple CSV
+    const headers = ['ID','Datum','Objekt','Status','Proizvod','LOT','KKT Temp','Razlika','KKT OK','Operater'];
+    const rows = history.map(h=>[h.id,h.datetime,h.objekt,h.status,h.product||'',h.lot||'',h.kkt_temp||'',h.kkt_diff||'',h.kkt_ok?'DA':'NE',h.operater]);
+    const csv = [headers,...rows].map(r=>r.join(';')).join('\n');
+    const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='uht_evidencija.csv'; a.click();
+    URL.revokeObjectURL(url);
+    showToast('Export završen ✓');
+  },500);
+}
+
+function saveLimits(){ showToast('Limiti spremljeni ✓'); }
+
+// ══════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════
+function statusClass(s){
+  return {Proizvodnja:'prod',Pranje:'wash',Predsterilizacija:'pre',Mirovanje:'idle'}[s]||'idle';
+}
+function statusBadgeClass(s){
+  return {Proizvodnja:'sb-prod',Pranje:'sb-wash',Predsterilizacija:'sb-pre',Mirovanje:'sb-idle'}[s]||'sb-idle';
+}
+function timeSince(date){
+  const d = Math.floor((Date.now()-date)/1000);
+  if(d<60) return d+'s';
+  if(d<3600) return Math.floor(d/60)+'min';
+  const h = Math.floor(d/3600), m = Math.floor((d%3600)/60);
+  return h+'h '+(m?m+'min':'');
+}
+function formatTime(date){
+  const n = new Date();
+  const today = date.toDateString()===n.toDateString();
+  return today ? 'Danas, '+date.toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'}) : date.toLocaleDateString('hr-HR')+' '+date.toLocaleTimeString('hr-HR',{hour:'2-digit',minute:'2-digit'});
+}
+function getNowLocal(){
+  const now = new Date();
+  return new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+function setDateTime(){
+  const el = document.getElementById('entry-datetime');
+  if(el) el.value = getNowLocal();
+}
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+
+let toastTimer;
+function showToast(msg, type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
